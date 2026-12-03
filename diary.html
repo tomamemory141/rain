@@ -130,7 +130,7 @@ function decorate(){
     const c=cellsOf(pre);
     for(let i=0;i<c.length;i++){
       const v=c[i].value;if(!v||v==="↓")continue;
-      let j=i+1;while(j<c.length&&tabOf(j)===tabOf(i)&&c[j].value==="↓")j++;
+      let j=i+1;while(j<c.length&&c[j].value==="↓")j++;   // 左の表(〜14:30)から右の表(15:00〜)に続く予定も、ひとかたまりで色をつける
       for(let k=i;k<j;k++){const td=c[k].parentElement;td.classList.add("blk");if(pre==="a")td.classList.add("a");td.classList.add(k===j-1?"e":(k===i?"s":"m"))}
       const endTd=c[j-1].parentElement;let g=(reuse&&drag.pre===pre&&drag.i0===i)?reuse:null;
       if(!g){g=document.createElement("div");g.className="grip";g.title="下にドラッグして伸ばす";bindGrip(g,pre,i)}
@@ -154,10 +154,10 @@ function bindGrip(g,pre,i0){
 function onMove(e){
   if(!drag)return;
   const c=cellsOf(drag.pre),d=Math.round((e.clientY-drag.y0)/drag.h);let L=Math.max(1,drag.L+d);
-  L=Math.min(L,tabEnd(drag.i0)-drag.i0+1);
+  L=Math.min(L,tabEnd(drag.i0+drag.L-1)-drag.i0+1);   // 持ち手がある表の下はしまで
   for(let k=drag.i0+1;k<drag.i0+L;k++){const v=c[k].value;if(v&&v!=="↓"){L=k-drag.i0;break}}
   for(let k=drag.i0+1;k<drag.i0+L;k++)c[k].value="↓";
-  let k=drag.i0+L;while(k<c.length&&tabOf(k)===tabOf(drag.i0)&&c[k].value==="↓"){c[k].value="";k++}
+  let k=drag.i0+L;while(k<c.length&&c[k].value==="↓"){c[k].value="";k++}
   decorate();
 }
 function onEnd(){
