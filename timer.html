@@ -24,9 +24,9 @@ body{margin:0;font-family:"Segoe UI","Hiragino Sans","Yu Gothic",sans-serif;back
 .tri.sel{animation:bl 1s infinite}
 .u{font-size:9px;font-weight:700;color:#cfeaff;margin-bottom:2%;width:8px;opacity:.9}
 @keyframes bl{50%{opacity:.15}}
-#log{position:absolute;left:3%;width:56%;top:42%;bottom:16%;z-index:20;font-size:13px;color:#cfd6df}
+#log{position:absolute;left:34%;width:41%;top:5%;height:27%;z-index:20;font-size:13px;color:#cfd6df}
 #log:empty{display:none}
-#log .rate{height:100%;justify-content:center;background:rgba(10,12,14,.94);font-size:12px;gap:5px;padding:4px 6px;flex-wrap:wrap}#log .rate button{font-size:18px!important;padding:2px 7px!important}#log .rate .sk{font-size:11px!important;padding:3px 8px!important}
+#log .rate{height:100%;justify-content:center;background:rgba(10,12,14,.96);font-size:12px;gap:3px;padding:2px 4px;flex-wrap:nowrap;white-space:nowrap;margin:0!important}#log .rate button{font-size:16px!important;padding:2px 3px!important;margin:0!important}#log .rate .sk{font-size:10px!important;padding:3px 5px!important;margin-left:2px!important}
 #log .lg{padding:6px 2px;color:#9aa6b5}#log .lg b{color:#e6ebf2}
 #log .tg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
 #log .tc{background:#1b1e23;border-radius:8px;overflow:hidden}
@@ -79,7 +79,6 @@ body.half #sub{color:#ffd27a;font-weight:700}
 <div class="face">
   <button id="half" class="kb ic">◧<small>半分</small></button>
   <span class="sp"></span>
-  <button id="mode" class="kb" style="cursor:default">リピート<small id="ml" hidden></small></button>
   <button id="go" class="kb wide">スタート/ストップ<small>決定</small></button>
   <div id="sub"></div>
   <div id="dialw"><div id="dial" title="回して時間を決める / 押して「分」「秒」を切り替え"></div></div>
@@ -113,7 +112,8 @@ function lcd(sec,icon,cnt,msg){sec=Math.max(0,Math.ceil(sec-1e-9));const m=Math.
    '<div class="lb"><span class="cn'+(cnt!=null?" lit":"")+'">'+(cnt!=null?String(cnt).padStart(2,"0"):"88")+'</span>'+ic("◧",half&&vol>0)+ic("🔇",vol===0)+'</div>'}
 // ---- 状態 ----
 let rpt=true,half=false,vol=1,run=false,started=false,finished=false,pwr=true;
-let dialSec=0,wSec=1500,bSec=300,rcount=99,stage=3;   // 基本は25分作業+5分休憩(=30分)をずっとくり返す
+const TEST=/[?&]test/.test(location.search),W0=TEST?10:1500,B0=TEST?10:300;   // ?test=1 のときだけ お試し(作業10秒+休憩10秒)
+let dialSec=0,wSec=W0,bSec=B0,rcount=99,stage=3;   // 基本は25分作業+5分休憩(=30分)をずっとくり返す
 let cd=true,seq=[],idx=0,acc=0,t0=0,tick=null,halfDone=false,retT=null,total=0;
 const nowE=()=>acc+(run?(Date.now()-t0)/1000:0);
 function draw(){
@@ -129,7 +129,7 @@ function draw(){
   lcd(sec,icon,cnt);
   const hm=half&&vol>0&&(rpt||cd)&&started&&halfDone&&(!rpt||idx%2===0);
   const brk=started&&rpt&&idx%2===1,wk=started&&rpt&&idx%2===0;
-  $("sub").textContent=finished?"完了!":(wk?"📖 勉強中 "+cnt+"回目":brk?"☕ 休憩中":"")+(started&&!run?"(一時停止)":"")+(hm?" ・あと半分":"");
+  $("sub").textContent=finished?"✅":(wk?"📖 "+cnt:brk?"☕":"")+(started&&!run?" ⏸":"")+(hm?" 🔔":"");   // 文字ではなくアイコンで出す
   document.body.classList.toggle("work",wk&&!finished);document.body.classList.toggle("rest",brk&&!finished);
   document.body.classList.toggle("half",hm);
   save();
@@ -166,13 +166,13 @@ function logPhase(done){   // 「作業」1回(=1ポモドーロ)が終わるた
 }
 let rateIdx=-1;
 function fmtMin(sec){const m=Math.floor(sec/60),s=sec%60;return m>0?(m+"分"+(s?s+"秒":"")):s+"秒"}
-const FACE=["","😣","😐","😊"];
+const FACE=["","😣","😐","😊","☕"];
 function renderLog(){
   const a=getLog(),today=dstr(Date.now()),rows=[];let tot=0,fs=0,fn=0;
   a.forEach((x,i)=>{if(dstr(x.s)===today){rows.push([x,i]);tot+=x.sec;if(x.f){fs+=x.f;fn++}}});
   const t=x=>{const d=new Date(x.s);return d.getHours()+":"+String(d.getMinutes()).padStart(2,"0")};
   let h="";
-  if(rateIdx>=0&&a[rateIdx]){h+='<div class="rate">集中できた? '+[1,2,3].map(n=>'<button data-r="'+n+'">'+FACE[n]+'</button>').join("")+'<button data-r="0" class="sk">あとで</button></div>'}
+  if(rateIdx>=0&&a[rateIdx]){h+='<div class="rate">'+[1,2,3,4].map(n=>'<button data-r="'+n+'">'+FACE[n]+'</button>').join("")+'<button data-r="0" class="sk" title="あとで">✕</button></div>'}
   if(false)h+='<div class="lg"><b>きょうの記録</b> '+(rows.length?'合計 '+fmtMin(tot)+' / '+rows.length+'回'+(fn?' / 集中の平均 '+FACE[Math.round(fs/fn)]:""):'まだありません')+'</div>';
   // 30分ごとの表(6:30〜23:30)。始めた枠に顔文字、続いた枠に色
   const NS=36,face=Array.from({length:NS},()=>[]),cov=Array(NS).fill(false);
@@ -188,11 +188,11 @@ $("log").addEventListener("click",e=>{
   const b=e.target.closest("button[data-r]");
   if(b){const a=getLog();if(rateIdx>=0&&a[rateIdx]){a[rateIdx].f=+b.dataset.r;putLog(a)}rateIdx=-1;renderLog();return}
   const r=e.target.closest(".fc");
-  if(r){const a=getLog(),i=+r.dataset.i;if(a[i]){a[i].f=(a[i].f+1)%4;putLog(a);renderLog()}}   // 行をタップ=集中度を変える
+  if(r){const a=getLog(),i=+r.dataset.i;if(a[i]){a[i].f=(a[i].f+1)%5;putLog(a);renderLog()}}   // 行をタップ=集中度を変える
 });
 function halt(){run=false;clearInterval(tick);$("go").classList.remove("run")}
 function returnToSet(){if(started&&!finished)logPhase(false);halt();clearTimeout(retT);started=false;finished=false;acc=0;halfDone=false;document.body.classList.remove("fin");if(rpt&&stage===3)stage=3;draw()}
-function allReset(){returnToSet();wSec=1500;bSec=300;rcount=99;stage=3;draw()}
+function allReset(){returnToSet();wSec=W0;bSec=B0;rcount=99;stage=3;draw()}
 function resume(){acc=acc;t0=Date.now();run=true;clearInterval(tick);tick=setInterval(loop,200);$("go").classList.add("run")}
 function startRun(){
   acc=0;halfDone=false;started=true;finished=false;document.body.classList.remove("fin");
@@ -206,7 +206,7 @@ function loop(){
   if(rpt||cd){const T=rpt?seq[idx]:total;if(half&&vol>0&&!halfDone&&T-e<=T/2){halfDone=true;if(!rpt||idx%2===0)chime()}}   // 休憩中は音なし
   if(rpt||cd){
     if(e>=total){
-      if(rpt&&idx<seq.length-1){beep(8);logPhase(true);idx++;acc=0;t0=Date.now();halfDone=false;sess={s:Date.now()}}   // 作業⇄休憩の切り替え(約3秒)
+      if(rpt&&idx<seq.length-1){beep(8);logPhase(true);idx++;acc=0;t0=Date.now();halfDone=false;sess={s:Date.now()};if(idx%2===0){rateIdx=-1;renderLog()}}   // 作業⇄休憩の切り替え(約3秒)
       else return finish();
     }
   }else if(e>=MXUP)return finish();
@@ -233,10 +233,6 @@ $("go").onclick=()=>{
   if(dialSec<=0)return;   // ストップウォッチ(カウントアップ)はなし。時間を決めたときだけスタート
   startRun();
 };
-$("mode").onclick=()=>{
-  if(!pwr||started)return;
-  if(rpt?(stage>0||wSec>0):dialSec>0)return;   // 設定の途中ではモードを切り替えられない
-  return};   // リピート計測だけ使う(モードの切り替えはなし)
 $("half").onclick=()=>{if(!pwr)return;half=!half;$("half").classList.toggle("on",half);draw()};
 function setVol(v){vol=v;$("knob").style.top=[48,25,2][v]+"px";draw()}
 document.querySelectorAll("#side [data-v]").forEach(e=>e.onclick=()=>{setVol(+e.dataset.v);beep(1)});
@@ -246,9 +242,9 @@ const KEY="vbt:state";
 function save(){try{localStorage.setItem(KEY,JSON.stringify({rpt,half,vol,run,started,finished,pwr,dialSec,wSec,bSec,rcount,stage,unit,cd,seq,idx,acc,t0,total,halfDone,lv,sess}))}catch(e){}}
 function restore(){try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(!o)return;
   ({rpt,half,vol,run,started,finished,pwr,dialSec,wSec,bSec,rcount,stage,unit,cd,seq,idx,acc,t0,total,halfDone,lv,sess}=o);sess=sess||null;
-  $("ml").textContent=rpt?"リピート計測":"通常計測";$("half").classList.toggle("on",half);
+  $("half").classList.toggle("on",half);
   pwr=true;
-  if(!started){wSec=1500;bSec=300;rcount=99;stage=3}
+  if(!started){wSec=W0;bSec=B0;rcount=99;stage=3}
   if(!rpt){rpt=true;run=false;started=false;finished=false;stage=0;acc=0}   // むかしの通常計測の状態はやめる
   document.querySelectorAll(".panel").forEach(p=>p.style.filter="brightness("+[1,.65,.4][lv]+")");
   if(finished)document.body.classList.add("fin");

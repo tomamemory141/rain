@@ -74,7 +74,7 @@
 </style>
 </head>
 <body>
-<div class="top"><iframe id="tm" src="timer.html?v=16" title="タイマー"></iframe><div id="stat"></div></div>
+<div class="top"><iframe id="tm" src="timer.html?v=23" title="タイマー"></iframe><script>if(/[?&]test/.test(location.search))document.getElementById("tm").src="timer.html?v=23&test=1"</script><div id="stat"></div></div>
 <div class="head"><div class="hd" id="date"></div></div>
 <div class="card">
   <div class="bar">
@@ -142,7 +142,7 @@ let drag=null;
 function medUpdate(){const on=!!document.querySelector('input[data-k="med"]').value,b=$("med");b.textContent=on?"✅ 飲んだ":"💊 薬・サプリ";b.style.background=on?"#d3f0e3":"";b.style.borderColor=on?"#2fb88a":""}
 $("med").onclick=()=>{const i=document.querySelector('input[data-k="med"]');i.value=i.value?"":"1";draft();medUpdate()};
 // タイマー(timer.html)の記録を、「集中」の列に顔文字で出す(同じ公開元の localStorage "vbt:log")。顔をタップすると集中度を変えられる
-const FACE=["❔","😣","😐","😊"];
+const FACE=["❔","😣","😐","😊","☕"];
 const getLog=()=>{try{return JSON.parse(ls.get("vbt:log")||"[]")}catch(e){return[]}};
 const secTxt=s=>s<60?s+"秒":Math.round(s/60)+"分";
 function timerFaces(){
@@ -158,12 +158,12 @@ function timerFaces(){
   statUpdate(a);
 }
 document.addEventListener("click",e=>{const p=e.target.closest(".pf");if(!p)return;
-  const a=getLog(),i=+p.dataset.i;if(!a[i])return;a[i].f=((a[i].f||0)+1)%4;ls.set("vbt:log",JSON.stringify(a));timerFaces()});
+  const a=getLog(),i=+p.dataset.i;if(!a[i])return;a[i].f=((a[i].f||0)+1)%5;ls.set("vbt:log",JSON.stringify(a));timerFaces()});
 // タイマーの横の「きょうの集計」
 function statUpdate(a){
   const box=$("stat");if(!box)return;
   const day=x=>ymd(new Date(x.s)),rows=a.filter(x=>day(x)===cur);
-  const tot=rows.reduce((s,x)=>s+x.sec,0),rated=rows.filter(x=>x.f>0),
+  const tot=rows.reduce((s,x)=>s+x.sec,0),rated=rows.filter(x=>x.f>0&&x.f<4),
     avg=rated.length?rated.reduce((s,x)=>s+x.f,0)/rated.length:0,
     cnt=n=>rows.filter(x=>x.f===n).length;
   const base=new Date(cur+"T00:00:00"),days=[];
@@ -172,7 +172,7 @@ function statUpdate(a){
   const mx=Math.max(1,...days.map(d=>d.sec));
   const best=rows.filter(x=>x.f===3)[0];
   box.innerHTML='<div class="st1"><b>'+rows.length+'</b>回 <span>/ 合計 '+(tot?secTxt(tot):"0分")+'</span></div>'+
-    '<div class="st2">集中 '+(rated.length?FACE[Math.round(avg)]:"—")+' <span>😊'+cnt(3)+' 😐'+cnt(2)+' 😣'+cnt(1)+'</span></div>'+
+    '<div class="st2">集中 '+(rated.length?FACE[Math.round(avg)]:"—")+' <span>😊'+cnt(3)+' 😐'+cnt(2)+' 😣'+cnt(1)+' ☕'+cnt(4)+'</span></div>'+
     (best?'<div class="st3">いちばん集中: '+new Date(best.s).getHours()+':'+String(new Date(best.s).getMinutes()).padStart(2,"0")+'〜</div>':'')+
     '<div class="bars">'+days.map(d=>'<div class="bc"><i style="height:'+Math.max(2,Math.round(d.sec/mx*34))+'px" class="'+(d.now?"now":"")+'" title="'+secTxt(d.sec)+'"></i><u>'+d.w+'</u></div>').join("")+'</div>';
 }
