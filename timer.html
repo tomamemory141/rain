@@ -196,7 +196,11 @@ function allReset(){returnToSet();wSec=W0;bSec=B0;rcount=99;stage=3;draw()}
 function resume(){acc=acc;t0=Date.now();run=true;clearInterval(tick);tick=setInterval(loop,200);$("go").classList.add("run")}
 function startRun(){
   acc=0;halfDone=false;started=true;finished=false;document.body.classList.remove("fin");
-  if(rpt){seq=[];for(let i=0;i<rcount;i++){seq.push(wSec);if(i<rcount-1)seq.push(bSec)}idx=0;total=seq[0]}
+  if(rpt){seq=[];for(let i=0;i<rcount;i++){seq.push(wSec);if(i<rcount-1)seq.push(bSec)}idx=0;
+    if(!TEST&&wSec===1500&&bSec===300){   // 30分の区切り(:00と:30)に揃える。最初の作業だけ、次の区切りの5分前までの長さにする
+      const n=new Date(),os=(n.getMinutes()%30)*60+n.getSeconds();
+      seq[0]=os<1320?1500-os:3300-os}
+    total=seq[0]}
   else if(dialSec>0){cd=true;total=dialSec}else{cd=false}
   sess={s:Date.now()};
   resume();draw();
@@ -245,7 +249,7 @@ function restore(){try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(
   $("half").classList.toggle("on",half);
   pwr=true;
   if(!started){wSec=W0;bSec=B0;rcount=99;stage=3}
-  else if(!seq.length||seq[0]!==W0||(seq.length>1&&seq[1]!==B0)){run=false;started=false;finished=false;acc=0;sess=null;wSec=W0;bSec=B0;rcount=99;stage=3}   // 25分+5分ではない古い動きかけは捨てる
+  else if(!seq.length||(seq.length>1&&seq[1]!==B0)||(seq.length>2&&seq[2]!==W0)){run=false;started=false;finished=false;acc=0;sess=null;wSec=W0;bSec=B0;rcount=99;stage=3}   // 25分+5分ではない古い動きかけは捨てる
   if(!rpt){rpt=true;run=false;started=false;finished=false;stage=0;acc=0}   // むかしの通常計測の状態はやめる
   document.querySelectorAll(".panel").forEach(p=>p.style.filter="brightness("+[1,.65,.4][lv]+")");
   if(finished)document.body.classList.add("fin");

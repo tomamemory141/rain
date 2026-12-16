@@ -23,12 +23,31 @@
   .rt .pc,.bigmeta .pc{display:none}
   .clockrow{text-align:center;padding:0 0 5px;line-height:1.2}
   .clock{font-size:18px;font-weight:bold;color:#222;font-variant-numeric:tabular-nums}
+  .discs{display:flex;justify-content:space-around;gap:8px;margin:4px 0 8px}.dc{flex:1;text-align:center;max-width:130px}.dc svg{width:100%;display:block}.dl small{display:block;font-size:11px;color:#777}.dl b{font-size:17px;font-variant-numeric:tabular-nums}
+  #stack{display:none!important}
+  .discs{display:none!important}
+  .bar i::after{display:none!important;animation:none!important}
+  .card{display:grid!important;grid-template-columns:auto 1fr;column-gap:10px;align-items:center}
+  .clockrow{grid-column:1;grid-row:1;text-align:center}.left small{display:block!important;margin:0!important}
+  .gr.bigbox{grid-column:2;grid-row:1}
+  #events{grid-column:1/-1;grid-row:2}
+  .ls u{flex:none;white-space:nowrap;text-align:center;font-size:11px;color:#c92a2a;text-decoration:none;font-variant-numeric:tabular-nums}
+  .ls{flex-wrap:wrap;gap:0 6px!important;align-items:baseline}.ls i{white-space:nowrap}.ls small{flex:1 1 100%;text-align:center}.ls b{font-size:24px!important}
+  .clock,.rows2,.sect,#lifesect{display:none!important}
+  body{padding:2px!important}.card{padding:4px 10px!important;border-radius:14px!important;box-shadow:none!important;max-width:none!important}
+  .clockrow{padding:0!important}.left{font-size:22px!important;margin:0!important}
+  .ls{padding:0!important;display:flex;align-items:baseline;justify-content:center;gap:8px}.ls small{display:inline!important;font-size:11px!important}.ls b{font-size:22px!important}.ls i{display:inline!important;margin:0!important}
+  .gr.bigbox{margin-top:0!important;padding:0!important}.bigbar{height:6px!important;margin-top:2px!important}
+  .cd{padding:2px 2px 0!important;margin-top:2px!important}.cd .memo{display:none}.cd .d{font-size:14px!important}.cd .n{font-size:12px!important}
+  .bigbox .lifehead,.bigbox .bigsec{display:none!important}
+  .ls{text-align:center;padding:2px 0 4px}.ls small{display:block;font-size:12px;color:#777}.ls b{font-size:34px;font-weight:700;color:#c92a2a;font-variant-numeric:tabular-nums}.ls b span{font-size:17px;margin-left:2px}.ls i{display:block;font-style:normal;font-size:12px;color:#777;margin-top:1px}
+  .left{display:block;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:1px;transition:color .6s}.left small{font-size:12px;font-weight:400;color:#777;margin-right:6px}.left .cs{font-size:15px;opacity:.7;margin-left:1px}.left.low{animation:pls 1s ease-in-out infinite}@keyframes pls{50%{opacity:.55}}
   .clock small{font-size:11px;color:#777;font-weight:normal;margin-right:6px}
   .pcall{color:#d9480f;font-size:14px;font-weight:bold;margin-right:8px}
   .bar::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(to right,transparent 0,transparent calc(100%/var(--n,1) - 1.5px),var(--ln,#fff) calc(100%/var(--n,1) - 1.5px),var(--ln,#fff) calc(100%/var(--n,1)))}
   .bar i{position:relative;border-radius:5px 0 0 5px}
   .bar i::before{content:"";position:absolute;right:0;top:0;bottom:0;width:22px;background:linear-gradient(to right,transparent,var(--track))}
-  .bar i::after{display:none!important;content:"";position:absolute;right:4px;top:100%;width:4px;height:6px;border-radius:50%;background:inherit;opacity:0;animation:drip 2.6s ease-in infinite}
+  .bar i::after{display:block;content:"";position:absolute;right:4px;top:100%;width:4px;height:6px;border-radius:50%;background:inherit;opacity:0;animation:drip 2.6s ease-in infinite}
   .rows2 .row:nth-child(2) i::after{animation-delay:.7s}
   .rows2 .row:nth-child(3) i::after{animation-delay:1.4s}
   .rows2 .row:nth-child(4) i::after{animation-delay:2s}
@@ -121,7 +140,12 @@
     <p id="msg"></p>
   </div>
   <div class="sect first">今日(1日の中の時間)</div>
-  <div class="clockrow"><span class="clock" id="clock"></span></div>
+  <div class="clockrow"><span class="clock" id="clock"></span><span class="left" id="left"></span></div>
+  <div class="discs">
+    <div class="dc"><svg viewBox="0 0 100 100" id="dd"></svg><div class="dl"><small>今日</small><b id="ddt"></b></div></div>
+    <div class="dc"><svg viewBox="0 0 100 100" id="dh"></svg><div class="dl"><small>この1時間</small><b id="dht"></b></div></div>
+    <div class="dc"><svg viewBox="0 0 100 100" id="ds"></svg><div class="dl"><small>この1分</small><b id="dst"></b></div></div>
+  </div>
   <div class="stack" id="stack"><svg class="funnel" id="funnel"></svg>
   <div class="row wide"><div class="rt2"><b>時間<small id="l_h"></small></b><span id="t_h" style="display:none"></span></div><div class="bar" style="--n:24"><i id="b_h" class="step" style="background:#1c7ed6"></i></div></div>
   <div class="row wide"><div class="rt2"><b>分<small id="l_m60"></small></b><span id="t_m60" style="display:none"></span></div><div class="bar" style="--n:60"><i id="b_m60" class="step" style="background:#0ca678"></i></div></div>
@@ -137,6 +161,7 @@
   </div>
   <div class="sect" id="lifesect">人生</div>
   <div class="gr bigbox">
+    <div class="ls" id="ls"></div>
     <div class="lifehead"><div class="lifenow" id="lifenow"></div><span class="lifeR"><b class="pcall" id="pcall"></b><span class="badge" id="age"></span></span></div>
     <div class="bigsec" id="bigsec"></div>
     <div class="bigmeta"><span id="e_sec"></span><span class="pc" id="p_sec"></span></div>
@@ -174,10 +199,19 @@ function nums(){
   // 24時間・60分・1分: 区切りごとに減っていく
   $("clock").innerHTML="<small>"+now.getFullYear()+"年"+(now.getMonth()+1)+"月"+now.getDate()+"日("+"日月火水木金土"[now.getDay()]+")</small>"+pad(now.getHours())+":"+pad(now.getMinutes())+":"+pad(now.getSeconds());
   const hh=now.getHours(),mm=now.getMinutes(),ss=now.getSeconds();
+  {const rem=T.d[1]-now,rr=rem/DAY,L=$("left"),c=rr>.5?"#1c9c6e":rr>.25?"#d9a400":rr>.12?"#f2831f":"#e03131";
+   L.style.color=c;L.classList.toggle("low",rr<=.12);
+   L.innerHTML="<small>今日あと</small>"+pad(Math.floor(rem/3600000))+":"+pad(Math.floor(rem/60000)%60)+":"+pad(Math.floor(rem/1000)%60)+"<span class=\"cs\">."+pad(Math.floor(rem%1000/10))+"</span>";}
   const sh=hh*3600+mm*60+ss, sm=mm*60+ss;
   const blk={h:Math.ceil((86400-sh)/3600),m60:Math.ceil((3600-sm)/60),s60:Math.ceil(60-ss)};
   const N={h:24,m60:60,s60:60};
   drawFunnel(blk);
+  {const sm0=mm*60+ss+now.getMilliseconds()/1000,remH=3600-sm0,remD=86400-(sh+now.getMilliseconds()/1000),fd=remD/86400;
+   disc("dh",remH/3600,"#e03131",60,["0","15","30","45"]);
+   {const remS=60-ss-now.getMilliseconds()/1000;disc("ds",remS/60,"#f08c00",60,["0","15","30","45"]);$("dst").textContent=remS.toFixed(1)+"秒";}
+   disc("dd",fd,fd>.5?"#1c9c6e":fd>.25?"#e0a800":fd>.12?"#f2831f":"#e03131",24,["0","6","12","18"]);
+   $("dht").textContent=pad(Math.floor(remH/60))+":"+pad(Math.floor(remH%60));
+   $("ddt").textContent=pad(Math.floor(remD/3600))+":"+pad(Math.floor(remD%3600/60));}
   $("l_h").textContent=(now.getMonth()+1)+"月"+now.getDate()+"日";
   $("l_m60").textContent=hh+"時台";
   $("l_s60").textContent=hh+":"+pad(mm);
@@ -208,6 +242,7 @@ function nums(){
     $("p_"+k).textContent=(pc*prog).toFixed(1)+"%";
     $("b_"+k).style.width=(100-pc*prog)+"%";
   }
+  {const dd=(end-now)/DAY;$("ls").innerHTML="<small>人生("+(end.getFullYear()-birth.getFullYear())+"歳まで)</small><b>あと "+fmt(dd)+"<span>日</span></b><i>"+(dd/365.2425).toFixed(1)+"年</i><u>"+fmt((end-now)/1000)+" 秒</u>";}
   const wl=U.week.f(end-now);
   $("wk").textContent=fmt(wl);
   $("lifesect").textContent="人生("+(end.getFullYear()-birth.getFullYear())+"歳まで)";
@@ -249,6 +284,15 @@ function drawToday(){
   $("todaylbl").textContent="今日の1440分(1マス=1分)。今日はあと "+fmt((86400-sec)/3600)+"時間"+pad(Math.floor((86400-sec)%3600/60))+"分";
 }
 // 24時間→60分→1分→1秒: 上の棒の「いまのマス」が、下の棒ぜんぶに広がる
+// タイムタイマー風の円盤: 赤い扇形=のこり。12時の位置から反時計まわりに広がり、時間がたつと減る
+function disc(id,f,col,ticks,labels){
+  f=Math.max(0,Math.min(1,f));const c=50,R=44;let h='<circle cx="50" cy="50" r="46" fill="#fff" stroke="#cfd5de" stroke-width="2"/>';
+  if(f>=.9999)h+='<circle cx="50" cy="50" r="'+R+'" fill="'+col+'"/>';
+  else if(f>0){const t=-f*2*Math.PI,x=c+R*Math.sin(t),y=c-R*Math.cos(t);h+='<path d="M50 50 L50 '+(c-R)+' A'+R+' '+R+' 0 '+(f>.5?1:0)+' 0 '+x.toFixed(2)+' '+y.toFixed(2)+' Z" fill="'+col+'"/>';}
+  for(let i=0;i<ticks;i++){const a=i/ticks*2*Math.PI,big=i%(ticks/labels.length)===0,r1=big?37:41;h+='<line x1="'+(c+R*Math.sin(a)).toFixed(1)+'" y1="'+(c-R*Math.cos(a)).toFixed(1)+'" x2="'+(c+r1*Math.sin(a)).toFixed(1)+'" y2="'+(c-r1*Math.cos(a)).toFixed(1)+'" stroke="'+(big?"#222":"#9aa1ad")+'" stroke-width="'+(big?1.6:.8)+'"/>';}
+  labels.forEach((t,i)=>{const a=i/labels.length*2*Math.PI;h+='<text x="'+(c+31*Math.sin(a)).toFixed(1)+'" y="'+(c-31*Math.cos(a)+3).toFixed(1)+'" font-size="8" font-weight="700" text-anchor="middle" fill="#222">'+t+'</text>';});
+  h+='<circle cx="50" cy="50" r="2.5" fill="#222"/>';$(id).innerHTML=h;
+}
 function drawFunnel(blk){
   const st=$("stack"),sr=st.getBoundingClientRect(),ks=["h","m60","s60","ms"],N=[24,60,60,10],C=["#1c7ed6","#0ca678","#f08c00"];
   const R=ks.map(k=>$("b_"+k).parentElement.getBoundingClientRect());let h="<defs>";
