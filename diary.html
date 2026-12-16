@@ -67,6 +67,7 @@
     <button id="imp" style="display:none">予定取込</button>
     <button id="mon" title="1か月分の一行日記を、まとめて見る">月の一行日記</button>
     <button id="bak" title="全部の日記を文字にして、Notionなどに貼っておく(消えたときは、ここから戻せる)">バックアップ</button>
+    <button id="med" title="今日、薬・サプリを飲んだらおす(もう1回おすと取り消し)">💊 薬・サプリ</button><input type="hidden" data-k="med">
     <span class="msg" id="msg"></span>
   </div>
   <div class="note" id="noterow"><b>一行日記</b><input type="text" data-k="note" placeholder="今日の一行日記" autocomplete="off"></div>
@@ -123,7 +124,9 @@ function mark(){ // いまの時間帯の行に色をつける(今日のとき�
 const cellsOf=pre=>S.map(t=>document.querySelector('input[data-k="'+pre+t+'"]'));
 const tabOf=i=>i<half?0:1, tabEnd=i=>tabOf(i)===0?half-1:S.length-1;
 let drag=null;
-function decorate(){
+function medUpdate(){const on=!!document.querySelector('input[data-k="med"]').value,b=$("med");b.textContent=on?"✅ 飲んだ":"💊 薬・サプリ";b.style.background=on?"#d3f0e3":"";b.style.borderColor=on?"#2fb88a":""}
+$("med").onclick=()=>{const i=document.querySelector('input[data-k="med"]');i.value=i.value?"":"1";draft();medUpdate()};
+function decorate(){medUpdate();
   const olds=[...document.querySelectorAll(".grip")];const reuse=drag?drag.grip:null;
   document.querySelectorAll("td.blk").forEach(td=>td.classList.remove("blk","s","m","e","a"));
   for(const pre of["p","a"]){
