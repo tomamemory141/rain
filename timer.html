@@ -5,7 +5,7 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:"Segoe UI","Hiragino Sans","Yu Gothic",sans-serif;background:transparent;color:#cfd6df;user-select:none;-webkit-user-select:none}
 .wrap{position:relative;max-width:500px;margin:34px auto 4px;padding:0 8px}
-.help{display:none}
+.help{display:none}html,body{overflow:hidden}
 .face{aspect-ratio:152/20;background:linear-gradient(#1b1e23,#15171b);border-radius:12px 30px 0 0;padding:1.6% 3%;display:flex;gap:1.2%;align-items:center;border-bottom:1px solid #000}
 .body{aspect-ratio:152/29;background:linear-gradient(#2a2e35,#1b1e23);border-radius:0 0 14px 14px;padding:2.4% 3%;display:flex;gap:2%;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .panel{background:#000;border-radius:6px;border:2px solid #3a3f47;padding:2.2%}
@@ -24,9 +24,9 @@ body{margin:0;font-family:"Segoe UI","Hiragino Sans","Yu Gothic",sans-serif;back
 .tri.sel{animation:bl 1s infinite}
 .u{font-size:9px;font-weight:700;color:#cfeaff;margin-bottom:2%;width:8px;opacity:.9}
 @keyframes bl{50%{opacity:.15}}
-#log{position:absolute;left:8px;right:8px;top:34px;bottom:4px;z-index:20;font-size:13px;color:#cfd6df}
+#log{position:absolute;left:3%;width:56%;top:42%;bottom:16%;z-index:20;font-size:13px;color:#cfd6df}
 #log:empty{display:none}
-#log .rate{height:100%;justify-content:center;background:rgba(10,12,14,.94);font-size:15px}
+#log .rate{height:100%;justify-content:center;background:rgba(10,12,14,.94);font-size:12px;gap:5px;padding:4px 6px;flex-wrap:wrap}#log .rate button{font-size:18px!important;padding:2px 7px!important}#log .rate .sk{font-size:11px!important;padding:3px 8px!important}
 #log .lg{padding:6px 2px;color:#9aa6b5}#log .lg b{color:#e6ebf2}
 #log .tg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
 #log .tc{background:#1b1e23;border-radius:8px;overflow:hidden}
@@ -64,11 +64,11 @@ input[type=number]{width:54px;font:inherit;font-size:14px;padding:3px;border:1px
 .help{font-size:11px;color:#8793a3;text-align:center;margin-top:6px}
 body.fin #lcd .lm{animation:bl .6s infinite}
 body.half #sub{color:#ffd27a;font-weight:700}
-#side{flex:none;display:flex;align-items:center;gap:6px;background:linear-gradient(90deg,#1b1e23,#2a2e35);border:1px solid #3a3f47;border-radius:10px 4px 4px 10px;padding:8px 10px}
-#side .si{display:flex;flex-direction:column;justify-content:space-between;height:78px;font-size:15px}
+#side{flex:none;display:flex;align-items:center;gap:3px;background:linear-gradient(90deg,#1b1e23,#2a2e35);border:1px solid #3a3f47;border-radius:8px 3px 3px 8px;padding:6px 5px}
+#side .si{display:flex;flex-direction:column;justify-content:space-between;height:78px;font-size:11px}
 #side .si span{cursor:pointer;line-height:1;filter:grayscale(.4)}
-#slot{position:relative;width:26px;height:78px;border-radius:13px;background:#0c0f13;border:1px solid #555c66;cursor:pointer}
-#knob{position:absolute;left:2px;right:2px;height:26px;border-radius:11px;background:linear-gradient(90deg,#8a919b,#d4d9e0 50%,#8a919b);top:2px;transition:top .12s}
+#slot{position:relative;width:14px;height:78px;border-radius:7px;background:#0c0f13;border:1px solid #555c66;cursor:pointer}
+#knob{position:absolute;left:1px;right:1px;height:26px;border-radius:6px;background:linear-gradient(90deg,#8a919b,#d4d9e0 50%,#8a919b);top:2px;transition:top .12s}
 .unit{display:flex;gap:8px;align-items:center}.main{flex:1;min-width:0}
 </style></head><body>
 <div class="wrap">
@@ -141,11 +141,13 @@ function workSec(){
   if(rpt){let s=0;for(let i=0;i<idx;i++)if(i%2===0)s+=seq[i];if(idx%2===0)s+=Math.min(e,seq[idx]);return Math.round(s)}
   return Math.round(cd?Math.min(e,total):e);
 }
-function logEnd(done){
+function logPhase(done){   // 「作業」1回(=1ポモドーロ)が終わるたびに1件記録する。休憩は記録しない
   if(!sess)return;
-  const sec=workSec(),s=sess;sess=null;
-  if(sec<5){draw();return}
-  const a=getLog();a.push({s:s.s,sec,plan:s.plan,done:!!done,f:0});putLog(a);
+  const st=sess.s;sess=null;
+  if(idx%2!==0)return;
+  const sec=Math.round(Math.min(nowE(),seq[idx]));
+  if(sec<5)return;
+  const a=getLog();a.push({s:st,sec,plan:seq[idx],done:!!done,f:0});putLog(a);
   rateIdx=a.length-1;renderLog();
 }
 let rateIdx=-1;
@@ -175,14 +177,14 @@ $("log").addEventListener("click",e=>{
   if(r){const a=getLog(),i=+r.dataset.i;if(a[i]){a[i].f=(a[i].f+1)%4;putLog(a);renderLog()}}   // 行をタップ=集中度を変える
 });
 function halt(){run=false;clearInterval(tick);$("go").classList.remove("run")}
-function returnToSet(){if(started&&!finished)logEnd(false);halt();clearTimeout(retT);started=false;finished=false;acc=0;halfDone=false;document.body.classList.remove("fin");if(rpt&&stage===3)stage=3;draw()}
+function returnToSet(){if(started&&!finished)logPhase(false);halt();clearTimeout(retT);started=false;finished=false;acc=0;halfDone=false;document.body.classList.remove("fin");if(rpt&&stage===3)stage=3;draw()}
 function allReset(){returnToSet();dialSec=0;wSec=0;bSec=0;rcount=1;stage=0;draw()}
 function resume(){acc=acc;t0=Date.now();run=true;clearInterval(tick);tick=setInterval(loop,200);$("go").classList.add("run")}
 function startRun(){
   acc=0;halfDone=false;started=true;finished=false;document.body.classList.remove("fin");
   if(rpt){seq=[];for(let i=0;i<rcount;i++){seq.push(wSec);if(i<rcount-1)seq.push(bSec)}idx=0;total=seq[0]}
   else if(dialSec>0){cd=true;total=dialSec}else{cd=false}
-  sess={s:Date.now(),plan:rpt?seq.filter((_,i)=>i%2===0).reduce((a,b)=>a+b,0):(cd?total:0)};
+  sess={s:Date.now()};
   resume();draw();
 }
 function loop(){
@@ -190,13 +192,13 @@ function loop(){
   if(rpt||cd){const T=rpt?seq[idx]:total;if(half&&vol>0&&!halfDone&&T-e<=T/2){halfDone=true;beep(2)}}
   if(rpt||cd){
     if(e>=total){
-      if(rpt&&idx<seq.length-1){beep(8);idx++;acc=0;t0=Date.now();halfDone=false}   // 作業⇄休憩の切り替え(約3秒)
+      if(rpt&&idx<seq.length-1){beep(8);logPhase(true);idx++;acc=0;t0=Date.now();halfDone=false;sess={s:Date.now()}}   // 作業⇄休憩の切り替え(約3秒)
       else return finish();
     }
   }else if(e>=MXUP)return finish();
   draw();
 }
-function finish(){logEnd(true);halt();finished=true;beep(28);document.body.classList.add("fin");draw();retT=setTimeout(returnToSet,10000)}   // 約10秒のアラーム→設定画面へ
+function finish(){logPhase(true);halt();finished=true;beep(28);document.body.classList.add("fin");draw();retT=setTimeout(returnToSet,10000)}   // 約10秒のアラーム→設定画面へ
 // ---- ボタン ----
 $("go").onclick=()=>{
   if(!pwr)return;

@@ -38,6 +38,19 @@
   td.blk.a{background:rgba(47,184,138,.16)}
   td.blk.m,td.blk.s{border-bottom-color:transparent}
   td.blk.m input{color:#8aa0b5}
+  .top{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+  #tm{flex:1 1 380px;min-width:0;height:190px;border:0;display:block}
+  #stat{flex:0 1 170px;min-width:150px;align-self:center;background:var(--card);border-radius:12px;padding:8px 12px;font-size:12px;color:var(--mute)}
+  #stat .st1{font-size:12px}#stat .st1 b{font-size:26px;color:var(--ink)}
+  #stat .st2{margin-top:2px;color:var(--ink)}#stat .st2 span{color:var(--mute);font-size:11px}
+  #stat .st3{margin-top:2px;font-size:11px}
+  #stat .bars{display:flex;gap:5px;align-items:flex-end;height:50px;margin-top:6px}
+  #stat .bc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:1px}
+  #stat .bc i{display:block;width:100%;background:#c9d6e6;border-radius:3px 3px 0 0}#stat .bc i.now{background:#2fb88a}
+  #stat .bc u{text-decoration:none;font-size:9px}
+  td.pm{width:58px;background:#fbfcfe;padding:0 3px;white-space:nowrap}
+  td.pm.on{background:rgba(255,196,0,.2)}
+  .pf{font-weight:400;font-size:13px;cursor:pointer}.pf small{font-size:9px;color:var(--mute);margin-left:2px}
   .tf{position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:10px;line-height:14px;background:rgba(255,255,255,.85);border-radius:8px;padding:0 4px;pointer-events:none;white-space:nowrap;z-index:2}
   .grip{position:absolute;left:0;right:0;bottom:-1px;height:8px;cursor:ns-resize;display:none;touch-action:none;z-index:3;background:linear-gradient(to bottom,transparent,rgba(28,126,214,.55))}
   td.a .grip{background:linear-gradient(to bottom,transparent,rgba(47,184,138,.7))}
@@ -61,7 +74,7 @@
 </style>
 </head>
 <body>
-<iframe id="tm" src="timer.html?v=12" title="タイマー" style="display:block;width:100%;height:190px;border:0"></iframe>
+<div class="top"><iframe id="tm" src="timer.html?v=13" title="タイマー"></iframe><div id="stat"></div></div>
 <div class="head"><div class="hd" id="date"></div></div>
 <div class="card">
   <div class="bar">
@@ -92,7 +105,7 @@ const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 
 // 表を作る(左半分 7:00〜15:00、右半分 15:30〜23:30)
 const half=Math.ceil(S.length/2);
-$("cols").innerHTML=[S.slice(0,half),S.slice(half)].map(g=>'<table><colgroup><col style="width:44px"><col><col></colgroup><tr><th>時間</th><th>予定</th><th>実際</th></tr>'+g.map(t=>'<tr><td class="t" data-t="'+t+'">'+t+'</td><td><input data-k="p'+t+'" autocomplete="off"></td><td><input data-k="a'+t+'" autocomplete="off"></td></tr>').join("")+'</table>').join("");
+$("cols").innerHTML=[S.slice(0,half),S.slice(half)].map(g=>'<table><colgroup><col style="width:44px"><col><col><col style="width:58px"></colgroup><tr><th>時間</th><th>予定</th><th>実際</th><th>集中</th></tr>'+g.map(t=>'<tr><td class="t" data-t="'+t+'">'+t+'</td><td><input data-k="p'+t+'" autocomplete="off"></td><td><input data-k="a'+t+'" autocomplete="off"></td><td class="pm" data-t="'+t+'"></td></tr>').join("")+'</table>').join("");
 
 const inputs=[...document.querySelectorAll("input[data-k],textarea[data-k]")];
 const read=()=>{const o={};inputs.forEach(i=>{if(i.value)o[i.dataset.k]=i.value});return o};
@@ -128,17 +141,40 @@ const tabOf=i=>i<half?0:1, tabEnd=i=>tabOf(i)===0?half-1:S.length-1;
 let drag=null;
 function medUpdate(){const on=!!document.querySelector('input[data-k="med"]').value,b=$("med");b.textContent=on?"✅ 飲んだ":"💊 薬・サプリ";b.style.background=on?"#d3f0e3":"";b.style.borderColor=on?"#2fb88a":""}
 $("med").onclick=()=>{const i=document.querySelector('input[data-k="med"]');i.value=i.value?"":"1";draft();medUpdate()};
-// タイマー(timer.html)の記録を、始めた時刻のマスに顔文字で出す(同じ公開元の localStorage "vbt:log" を読むだけ。日記のデータには書き込まない)
+// タイマー(timer.html)の記録を、「集中」の列に顔文字で出す(同じ公開元の localStorage "vbt:log")。顔をタップすると集中度を変えられる
+const FACE=["❔","😣","😐","😊"];
+const getLog=()=>{try{return JSON.parse(ls.get("vbt:log")||"[]")}catch(e){return[]}};
+const secTxt=s=>s<60?s+"秒":Math.round(s/60)+"分";
 function timerFaces(){
-  document.querySelectorAll(".tf").forEach(e=>e.remove());
-  let a=[];try{a=JSON.parse(ls.get("vbt:log")||"[]")}catch(e){}
-  const F=["❔","😣","😐","😊"],M=[];
-  a.forEach(x=>{if(ymd(new Date(x.s))!==cur)return;
-    const d=new Date(x.s),m=d.getHours()*60+d.getMinutes(),t0=Math.min(23*60,Math.max(390,Math.floor(m/30)*30)),
-      t=Math.floor(t0/60)+":"+String(t0%60).padStart(2,"0"),inp=document.querySelector('input[data-k="a'+t+'"]');
-    if(!inp)return;const td=inp.parentElement;let b=td.querySelector(".tf");
-    if(!b){b=document.createElement("span");b.className="tf";td.appendChild(b)}
-    b.textContent+=F[x.f||0]+(x.sec<60?x.sec+"秒":Math.round(x.sec/60)+"分")+" ";b.title="タイマーの記録"});
+  document.querySelectorAll("td.pm").forEach(td=>{td.innerHTML="";td.classList.remove("on")});
+  const a=getLog(),lab=m=>Math.floor(m/60)+":"+String(m%60).padStart(2,"0"),
+    slot=ms=>{const d=new Date(ms),m=d.getHours()*60+d.getMinutes();return Math.min(23*60,Math.max(390,Math.floor(m/30)*30))},
+    tdOf=m=>document.querySelector('td.pm[data-t="'+lab(m)+'"]');
+  a.forEach((x,i)=>{if(ymd(new Date(x.s))!==cur)return;
+    const s0=slot(x.s),s1=slot(x.s+x.sec*1000-1);
+    for(let m=s0;m<=s1;m+=30){const td=tdOf(m);if(td)td.classList.add("on")}
+    const t0=tdOf(s0);if(t0)t0.insertAdjacentHTML("beforeend",'<b class="pf" data-i="'+i+'" title="'+secTxt(x.sec)+(x.done?"":"(途中)")+' ・タップで集中度を変える">'+FACE[x.f||0]+'</b>');
+  });
+  statUpdate(a);
+}
+document.addEventListener("click",e=>{const p=e.target.closest(".pf");if(!p)return;
+  const a=getLog(),i=+p.dataset.i;if(!a[i])return;a[i].f=((a[i].f||0)+1)%4;ls.set("vbt:log",JSON.stringify(a));timerFaces()});
+// タイマーの横の「きょうの集計」
+function statUpdate(a){
+  const box=$("stat");if(!box)return;
+  const day=x=>ymd(new Date(x.s)),rows=a.filter(x=>day(x)===cur);
+  const tot=rows.reduce((s,x)=>s+x.sec,0),rated=rows.filter(x=>x.f>0),
+    avg=rated.length?rated.reduce((s,x)=>s+x.f,0)/rated.length:0,
+    cnt=n=>rows.filter(x=>x.f===n).length;
+  const base=new Date(cur+"T00:00:00"),days=[];
+  for(let k=6;k>=0;k--){const d=new Date(base);d.setDate(d.getDate()-k);const key=ymd(d);
+    days.push({w:W[d.getDay()],sec:a.filter(x=>day(x)===key).reduce((s,x)=>s+x.sec,0),now:k===0})}
+  const mx=Math.max(1,...days.map(d=>d.sec));
+  const best=rows.filter(x=>x.f===3)[0];
+  box.innerHTML='<div class="st1"><b>'+rows.length+'</b>回 <span>/ 合計 '+(tot?secTxt(tot):"0分")+'</span></div>'+
+    '<div class="st2">集中 '+(rated.length?FACE[Math.round(avg)]:"—")+' <span>😊'+cnt(3)+' 😐'+cnt(2)+' 😣'+cnt(1)+'</span></div>'+
+    (best?'<div class="st3">いちばん集中: '+new Date(best.s).getHours()+':'+String(new Date(best.s).getMinutes()).padStart(2,"0")+'〜</div>':'')+
+    '<div class="bars">'+days.map(d=>'<div class="bc"><i style="height:'+Math.max(2,Math.round(d.sec/mx*34))+'px" class="'+(d.now?"now":"")+'" title="'+secTxt(d.sec)+'"></i><u>'+d.w+'</u></div>').join("")+'</div>';
 }
 window.addEventListener("storage",e=>{if(e.key==="vbt:log")timerFaces()});
 window.addEventListener("focus",timerFaces);
