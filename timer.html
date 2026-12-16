@@ -3,62 +3,74 @@
 <title>ビジュアルバータイマー</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:"Segoe UI","Hiragino Sans","Yu Gothic",sans-serif;background:transparent;color:#2b3340}
-.card{background:#1d232c;border-radius:16px;padding:14px;max-width:560px;margin:8px auto;color:#fff}
-.top{display:flex;gap:10px;align-items:stretch}
-#bar{flex:1;display:flex;gap:2px;background:#0c0f13;border-radius:8px;padding:5px;min-height:62px}
-.seg{flex:1;border-radius:2px;background:#232a33;overflow:hidden;position:relative}
+body{margin:0;font-family:"Segoe UI","Hiragino Sans","Yu Gothic",sans-serif;background:transparent;color:#cfd6df;user-select:none;-webkit-user-select:none}
+.wrap{max-width:600px;margin:34px auto 8px;padding:0 8px}
+.body{position:relative;background:linear-gradient(#2a2e35,#1b1e23);border-radius:14px 34px 14px 14px;padding:14px;display:flex;gap:12px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.panel{background:#000;border-radius:8px;border:2px solid #3a3f47;padding:8px}
+#barp{flex:1;display:flex;gap:3px;align-items:stretch;min-height:74px}
+.seg{flex:1;background:#14171b;position:relative;overflow:hidden}
 .seg i{position:absolute;inset:0;transform-origin:left;background:var(--c)}
-#lcd{background:#0c0f13;border-radius:8px;padding:4px 12px;text-align:center;min-width:150px}
-#time{font-size:42px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;color:#f4f8ff}
-#sub{font-size:11px;color:#8fa0b5;height:15px}
+#lcd{display:flex;align-items:flex-end;gap:2px;padding:8px 10px;min-width:210px;justify-content:center}
+#lcd svg{height:56px;width:auto}
+.u{font-size:11px;font-weight:700;color:#cfeaff;margin-bottom:6px;width:12px;opacity:.9}
+.u.sel{animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.15}}
+.dot{width:6px;height:6px;border-radius:50%;background:#cfeaff;margin-bottom:6px}
+#sub{font-size:11px;color:#9aa6b5;text-align:center;margin-top:4px;height:15px}
+#dial{position:absolute;top:-12px;right:46px;width:64px;height:24px;border-radius:12px 12px 0 0;background:repeating-linear-gradient(90deg,#15181c 0 4px,#4a5059 4px 7px);cursor:ew-resize;border:1px solid #0b0c0e;touch-action:none}
+#dial:after{content:"ダイヤル";position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:9px;color:#8793a3;white-space:nowrap}
 .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;justify-content:center;align-items:center}
-button{font:inherit;font-size:13px;padding:6px 12px;border:1px solid #3a4553;border-radius:8px;background:#2a323d;cursor:pointer;color:#e6edf6}
-button:hover{background:#364150}button.on{background:#1f6f4f;border-color:#3bb273}
-#go{background:#2b7fd0;border-color:#2b7fd0;font-weight:700;min-width:104px;font-size:15px}
+button{font:inherit;font-size:12px;padding:6px 11px;border:1px solid #3a3f47;border-radius:6px;background:#23272d;cursor:pointer;color:#cfd6df}
+button:hover{background:#30353d}button.on{background:#1f6f4f;border-color:#3bb273}
+#go{background:#2b7fd0;border-color:#2b7fd0;color:#fff;font-weight:700;min-width:104px}
 #go.run{background:#e8913a;border-color:#e8913a}
-label{font-size:12px;color:#9fb0c4;display:flex;align-items:center;gap:4px}
-input[type=number]{width:58px;font:inherit;font-size:15px;padding:4px;border:1px solid #3a4553;border-radius:6px;background:#0c0f13;color:#fff;text-align:center}
+label{font-size:12px;color:#8793a3;display:flex;align-items:center;gap:4px}
+input[type=number]{width:54px;font:inherit;font-size:14px;padding:3px;border:1px solid #3a3f47;border-radius:6px;background:#0c0f13;color:#fff;text-align:center}
 #rpt{display:none}
-.tag{font-size:12px;color:#9fb0c4}
-body.fin #time{color:#ff6b61;animation:bl .6s infinite}@keyframes bl{50%{opacity:.25}}
+.help{font-size:11px;color:#8793a3;text-align:center;margin-top:6px}
+body.fin #lcd svg{animation:bl .6s infinite}
 body.half #sub{color:#ffd27a;font-weight:700}
 </style></head><body>
-<div class="card">
-  <div class="top"><div id="bar"></div><div id="lcd"><div id="time">10:00</div><div id="sub"></div></div></div>
-  <div class="row">
-    <button id="mode">通常計測</button>
-    <button id="dir">カウントダウン</button>
-    <button id="vol">音:小</button>
-    <button id="half">あと半分お知らせ:なし</button>
-  </div>
-  <div class="row" id="nrm"><label>時間<input type="number" id="mi" min="0" max="199" value="10">分<input type="number" id="se" min="0" max="59" value="0">秒</label>
-    <button data-m="1">1分</button><button data-m="5">5分</button><button data-m="10">10分</button><button data-m="25">25分</button><button data-m="30">30分</button><button data-m="60">60分</button></div>
-  <div class="row" id="rpt"><label>作業<input type="number" id="wm" min="1" max="199" value="25">分</label><label>休憩<input type="number" id="bm" min="1" max="199" value="5">分</label><label>回数<input type="number" id="rn" min="1" max="99" value="4">回</label></div>
-  <div class="row"><button id="go">スタート</button><button id="rs">リセット</button></div>
+<div class="wrap">
+<div class="body">
+  <div id="dial" title="回して時間を決める / 押して「分」「秒」を切り替え"></div>
+  <div class="panel" id="barp"></div>
+  <div class="panel" id="lcd"></div>
+</div>
+<div id="sub"></div>
+<div class="row"><button id="mode">通常計測</button><button id="dir">カウントダウン</button><button id="vol">音:小</button><button id="half">あと半分お知らせ:なし</button></div>
+<div class="row" id="nrm"><button data-m="1">1分</button><button data-m="5">5分</button><button data-m="10">10分</button><button data-m="25">25分</button><button data-m="30">30分</button><button data-m="60">60分</button></div>
+<div class="row" id="rpt"><label>作業<input type="number" id="wm" min="1" max="199" value="25">分</label><label>休憩<input type="number" id="bm" min="1" max="199" value="5">分</label><label>回数<input type="number" id="rn" min="1" max="99" value="4">回</label></div>
+<div class="row"><button id="rs">リセット</button><button id="go">スタート</button></div>
+<div class="help">上のダイヤルを回すと時間が変わります。押すと「分」と「秒」が切り替わります(スマホは、左右になぞる)</div>
 </div>
 <script>
 const $=id=>document.getElementById(id);
-const N=20,COL=["#ff7a1a","#e6d21f","#2fbf5a","#2d6fe8"];   // 左から オレンジ・黄緑・緑・青(のこりが少ないほど左のオレンジだけ)
-const bar=$("bar");for(let i=0;i<N;i++){const s=document.createElement("div");s.className="seg";const e=document.createElement("i");e.style.setProperty("--c",COL[Math.floor(i/N*4)]);s.appendChild(e);bar.appendChild(s)}
+const N=22,COL=["#f08a10","#8fe01a","#17a85a","#1f6fee"];   // 左から オレンジ・黄緑・緑・青
+const barp=$("barp");for(let i=0;i<N;i++){const s=document.createElement("div");s.className="seg";const e=document.createElement("i");e.style.setProperty("--c",COL[Math.floor(i/N*4)]);s.appendChild(e);barp.appendChild(s)}
+// 7セグ表示
+const SEG={a:"8,4 32,4 28,9 12,9",b:"34,6 34,32 29,30 29,11",c:"34,38 34,64 29,59 29,40",d:"8,66 32,66 28,61 12,61",e:"6,38 6,64 11,59 11,40",f:"6,6 6,32 11,30 11,11",g:"8,35 12,31 28,31 32,35 28,39 12,39"};
+const MAP={0:"abcdef",1:"bc",2:"abged",3:"abgcd",4:"fgbc",5:"afgcd",6:"afgedc",7:"abc",8:"abcdefg",9:"abcdfg"," ":""};
+function digit(ch){const on=MAP[ch]||"";let s='<svg viewBox="0 0 40 70">';for(const k in SEG)s+='<polygon points="'+SEG[k]+'" fill="'+(on.includes(k)?"#d9f0ff":"rgba(255,255,255,.06)")+'"/>';return s+"</svg>"}
+let unit="m";
+function lcd(sec){sec=Math.max(0,Math.ceil(sec-1e-9));const m=Math.floor(sec/60),s=sec%60,ms=String(m).padStart(3," ").replace(/^ ( \d)/,"  $1");
+  let mm=String(m).padStart(3," ");if(m<100)mm=" "+String(m).padStart(2," ");if(m<10)mm="  "+m;
+  $("lcd").innerHTML=[...mm].map(digit).join("")+'<div class="u'+(unit==="m"&&!run?" sel":"")+'">M</div><div class="dot"></div>'+[...String(s).padStart(2,"0")].map(digit).join("")+'<div class="u'+(unit==="s"&&!run?" sel":"")+'">S</div>'}
 let rpt=false,down=true,half=false,vol=1,run=false,tick=null,t0=0,base=0;
 let setSec=600,left=600,halfDone=false,phase="work",round=1;
-const fmt=s=>{s=Math.max(0,Math.ceil(s-1e-9));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
 function draw(){
   const val=down?left:setSec-left,f=setSec>0?val/setSec:0;
-  [...bar.children].forEach((sg,i)=>{sg.firstChild.style.transform="scaleX("+Math.min(1,Math.max(0,f*N-i))+")"});
-  $("time").textContent=fmt(down?left:setSec-left);
-  let s=rpt?(phase==="work"?"作業 ":"☕ 休憩 ")+round+"/"+(+$("rn").value||1):(down?"のこり":"けいか")+" ・ 設定 "+fmt(setSec);
+  [...barp.children].forEach((sg,i)=>{sg.firstChild.style.transform="scaleX("+Math.min(1,Math.max(0,f*N-i))+")"});
+  lcd(down?left:setSec-left);
+  let s=rpt?(phase==="work"?"作業 ":"☕ 休憩 ")+round+"/"+(+$("rn").value||1):(down?"のこり":"けいか");
   if(!rpt&&half&&down&&halfDone)s="あと半分!";
   $("sub").textContent=s;document.body.classList.toggle("half",!rpt&&half&&down&&halfDone);
 }
 function beep(n){if(!vol)return;try{const c=beep.c||(beep.c=new(window.AudioContext||window.webkitAudioContext)());c.resume&&c.resume();for(let i=0;i<n;i++){const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=vol===2?.4:.1;o.connect(g);g.connect(c.destination);const t=c.currentTime+i*.35;o.start(t);o.stop(t+.2)}}catch(e){}}
-function readSet(){
-  if(rpt){setSec=(phase==="work"?+$("wm").value:+$("bm").value)*60||60}
-  else setSec=(Math.min(199,+$("mi").value||0)*60+Math.min(59,+$("se").value||0))||60;
-}
+function readSet(){setSec=rpt?(+(phase==="work"?$("wm").value:$("bm").value)||1)*60:dialSec}
+let dialSec=600;
 function stop(){run=false;clearInterval(tick);$("go").textContent="スタート";$("go").classList.remove("run")}
-function reset(){stop();phase="work";round=1;halfDone=false;readSet();left=down||rpt?setSec:setSec;document.body.classList.remove("fin");draw()}
+function reset(){stop();phase="work";round=1;halfDone=false;readSet();left=setSec;document.body.classList.remove("fin");draw()}
 function begin(){base=left;t0=Date.now();clearInterval(tick);tick=setInterval(loop,200);run=true;$("go").textContent="一時停止";$("go").classList.add("run")}
 function loop(){
   left=Math.max(0,base-(Date.now()-t0)/1000);
@@ -71,10 +83,23 @@ function loop(){
     else{stop();beep(4);document.body.classList.add("fin");$("sub").textContent="完了!"}
   }else{stop();beep(4);document.body.classList.add("fin")}
 }
-$("go").onclick=()=>{if(run){stop();return}if(left<=0)reset();document.body.classList.remove("fin");begin()};
+$("go").onclick=()=>{if(run){stop();draw();return}if(left<=0)reset();document.body.classList.remove("fin");begin();draw()};
 $("rs").onclick=reset;
-["mi","se","wm","bm","rn"].forEach(id=>$(id).onchange=reset);
-document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{$("mi").value=b.dataset.m;$("se").value=0;reset()});
+["wm","bm","rn"].forEach(id=>$(id).onchange=reset);
+document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{dialSec=+b.dataset.m*60;reset()});
+// ダイヤル:回す=時間が変わる / 押す=「分」「秒」切り替え
+let ang=0;
+function turn(d){
+  if(run)return;
+  if(rpt){const e=$("wm");e.value=Math.min(199,Math.max(1,(+e.value||1)+d));reset()}
+  else{dialSec=Math.min(199*60+59,Math.max(1,dialSec+d*(unit==="m"?60:1)));reset()}
+  ang+=d*18;$("dial").style.backgroundPositionX=(ang%7)+"px";
+}
+const dl=$("dial");let dr=null;
+dl.addEventListener("wheel",e=>{e.preventDefault();turn(e.deltaY<0?1:-1)},{passive:false});
+dl.addEventListener("pointerdown",e=>{dl.setPointerCapture(e.pointerId);dr={x:e.clientX,moved:false}});
+dl.addEventListener("pointermove",e=>{if(!dr)return;const dx=e.clientX-dr.x;if(Math.abs(dx)>=8){dr.moved=true;turn(dx>0?1:-1);dr.x=e.clientX}});
+dl.addEventListener("pointerup",()=>{if(dr&&!dr.moved){unit=unit==="m"?"s":"m";draw()}dr=null});
 $("mode").onclick=()=>{rpt=!rpt;$("mode").textContent=rpt?"リピート計測":"通常計測";$("nrm").style.display=rpt?"none":"";$("rpt").style.display=rpt?"flex":"none";$("dir").style.display=rpt?"none":"";$("half").style.display=rpt?"none":"";reset()};
 $("dir").onclick=()=>{down=!down;$("dir").textContent=down?"カウントダウン":"カウントアップ";reset()};
 $("half").onclick=()=>{half=!half;$("half").textContent="あと半分お知らせ:"+(half?"あり":"なし");$("half").classList.toggle("on",half)};
