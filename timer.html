@@ -4,9 +4,9 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:"Segoe UI","Hiragino Sans","Yu Gothic",sans-serif;background:transparent;color:#cfd6df;user-select:none;-webkit-user-select:none}
-.wrap{max-width:640px;margin:14px auto 8px;padding:0 8px}
-.face{aspect-ratio:152/28;background:linear-gradient(#1b1e23,#15171b);border-radius:12px 30px 0 0;padding:3% 3%;display:flex;gap:1.2%;align-items:center;border-bottom:1px solid #000}
-.body{aspect-ratio:152/36;background:linear-gradient(#2a2e35,#1b1e23);border-radius:0 0 14px 14px;padding:3.2% 3%;display:flex;gap:2%;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.wrap{max-width:640px;margin:44px auto 8px;padding:0 8px}
+.face{aspect-ratio:152/20;background:linear-gradient(#1b1e23,#15171b);border-radius:12px 30px 0 0;padding:1.6% 3%;display:flex;gap:1.2%;align-items:center;border-bottom:1px solid #000}
+.body{aspect-ratio:152/29;background:linear-gradient(#2a2e35,#1b1e23);border-radius:0 0 14px 14px;padding:2.4% 3%;display:flex;gap:2%;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .panel{background:#000;border-radius:6px;border:2px solid #3a3f47;padding:2.2%}
 #barp{flex:1 1 0;display:flex;gap:2px;align-items:stretch;min-width:0}
 .seg:nth-child(5n+1):not(:first-child){margin-left:5px}
@@ -25,14 +25,14 @@ body{margin:0;font-family:"Segoe UI","Hiragino Sans","Yu Gothic",sans-serif;back
 @keyframes bl{50%{opacity:.15}}
 
 #sub{font-size:11px;color:#9aa6b5;text-align:center;margin-top:6px;height:15px}
-#dialw{flex:none;margin-left:auto;width:15.5%;min-width:60px;display:flex;align-items:center;justify-content:center}
-#dial{width:100%;aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(#15181c 0 6deg,#59606a 6deg 12deg);cursor:grab;border:2px solid #0b0c0e;touch-action:none;position:relative;box-shadow:0 2px 4px rgba(0,0,0,.5)}
+#dialw{flex:none;margin-left:auto;width:15.5%;min-width:60px;position:relative;align-self:stretch}
+#dial{position:absolute;left:0;top:-30px;width:100%;aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(#15181c 0 6deg,#59606a 6deg 12deg);cursor:grab;border:2px solid #0b0c0e;touch-action:none;z-index:3;box-shadow:0 2px 4px rgba(0,0,0,.5)}
 #dial:before{content:"";position:absolute;left:50%;top:4%;width:8%;height:22%;margin-left:-4%;border-radius:3px;background:#f08a10}
 #dial:after{content:"";position:absolute;inset:26%;border-radius:50%;background:radial-gradient(#3a3f47,#1b1e23);border:1px solid #0b0c0e}
 .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;justify-content:center;align-items:center}
 button{font:inherit;font-size:12px;padding:6px 11px;border:1px solid #3a3f47;border-radius:6px;background:#23272d;cursor:pointer;color:#cfd6df}
 button:hover{background:#30353d}button.on{background:#1f6f4f;border-color:#3bb273}
-.kb{white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:none;height:62%;padding:2px 1.6%;background:#111316;border:1px solid #3a3f47;border-radius:4px;color:#dfe5ec;font-size:clamp(9px,1.9vw,12px);line-height:1.15}
+.kb{white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:none;height:100%;padding:2px 1.6%;background:#111316;border:1px solid #3a3f47;border-radius:4px;color:#dfe5ec;font-size:clamp(9px,1.9vw,12px);line-height:1.15}
 .kb small{font-size:clamp(7px,1.4vw,9px);color:#9aa6b5}
 .kb.wide{width:19%}.kb:not(.wide):not(.ic){width:11%}#mode{width:15%!important}
 .kb.ic{width:8.5%;font-size:clamp(11px,2.6vw,16px)}
