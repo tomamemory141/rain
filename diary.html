@@ -38,6 +38,7 @@
   td.blk.a{background:rgba(47,184,138,.16)}
   td.blk.m,td.blk.s{border-bottom-color:transparent}
   td.blk.m input{color:#8aa0b5}
+  .tf{position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:11px;background:rgba(255,255,255,.85);border-radius:8px;padding:0 4px;pointer-events:none;white-space:nowrap;z-index:2}
   .grip{position:absolute;left:0;right:0;bottom:-1px;height:8px;cursor:ns-resize;display:none;touch-action:none;z-index:3;background:linear-gradient(to bottom,transparent,rgba(28,126,214,.55))}
   td.a .grip{background:linear-gradient(to bottom,transparent,rgba(47,184,138,.7))}
   td:hover .grip,.grip.on{display:block}
@@ -126,7 +127,21 @@ const tabOf=i=>i<half?0:1, tabEnd=i=>tabOf(i)===0?half-1:S.length-1;
 let drag=null;
 function medUpdate(){const on=!!document.querySelector('input[data-k="med"]').value,b=$("med");b.textContent=on?"✅ 飲んだ":"💊 薬・サプリ";b.style.background=on?"#d3f0e3":"";b.style.borderColor=on?"#2fb88a":""}
 $("med").onclick=()=>{const i=document.querySelector('input[data-k="med"]');i.value=i.value?"":"1";draft();medUpdate()};
-function decorate(){medUpdate();
+// タイマー(timer.html)の記録を、始めた時刻のマスに顔文字で出す(同じ公開元の localStorage "vbt:log" を読むだけ。日記のデータには書き込まない)
+function timerFaces(){
+  document.querySelectorAll(".tf").forEach(e=>e.remove());
+  let a=[];try{a=JSON.parse(ls.get("vbt:log")||"[]")}catch(e){}
+  const F=["❔","😣","😐","😊"],M=[];
+  a.forEach(x=>{if(ymd(new Date(x.s))!==cur)return;
+    const d=new Date(x.s),m=d.getHours()*60+d.getMinutes(),t0=Math.min(23*60,Math.max(390,Math.floor(m/30)*30)),
+      t=Math.floor(t0/60)+":"+String(t0%60).padStart(2,"0"),inp=document.querySelector('input[data-k="a'+t+'"]');
+    if(!inp)return;const td=inp.parentElement;let b=td.querySelector(".tf");
+    if(!b){b=document.createElement("span");b.className="tf";td.appendChild(b)}
+    b.textContent+=F[x.f||0]+(x.sec<60?x.sec+"秒":Math.round(x.sec/60)+"分")+" ";b.title="タイマーの記録"});
+}
+window.addEventListener("storage",e=>{if(e.key==="vbt:log")timerFaces()});
+window.addEventListener("focus",timerFaces);
+function decorate(){medUpdate();timerFaces();
   const olds=[...document.querySelectorAll(".grip")];const reuse=drag?drag.grip:null;
   document.querySelectorAll("td.blk").forEach(td=>td.classList.remove("blk","s","m","e","a"));
   for(const pre of["p","a"]){
