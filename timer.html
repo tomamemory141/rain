@@ -108,7 +108,7 @@ function draw(){
   else{sec=dialSec;f=sec>0?1:0}
   [...barp.children].forEach((sg,i)=>{sg.firstChild.style.transform="scaleX("+Math.min(1,Math.max(0,f*N-i))+")"});
   lcd(sec,icon,cnt);
-  const hm=!rpt&&half&&vol>0&&cd&&started&&halfDone;
+  const hm=half&&vol>0&&(rpt||cd)&&started&&halfDone;
   $("sub").textContent=finished?"完了!":hm?"あと半分!":(started&&!run?"一時停止":"");
   document.body.classList.toggle("half",hm);
   save();
@@ -126,10 +126,10 @@ function startRun(){
 }
 function loop(){
   const e=nowE();
-  if(!rpt&&cd){if(half&&vol>0&&!halfDone&&total-e<=total/2){halfDone=true;beep(2)}}
+  if(rpt||cd){const T=rpt?seq[idx]:total;if(half&&vol>0&&!halfDone&&T-e<=T/2){halfDone=true;beep(2)}}
   if(rpt||cd){
     if(e>=total){
-      if(rpt&&idx<seq.length-1){beep(8);idx++;acc=0;t0=Date.now()}   // 作業⇄休憩の切り替え(約3秒)
+      if(rpt&&idx<seq.length-1){beep(8);idx++;acc=0;t0=Date.now();halfDone=false}   // 作業⇄休憩の切り替え(約3秒)
       else return finish();
     }
   }else if(e>=MXUP)return finish();
