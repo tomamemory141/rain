@@ -245,6 +245,7 @@ function restore(){try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(
   $("half").classList.toggle("on",half);
   pwr=true;
   if(!started){wSec=W0;bSec=B0;rcount=99;stage=3}
+  else if(!seq.length||seq[0]!==W0||(seq.length>1&&seq[1]!==B0)){run=false;started=false;finished=false;acc=0;sess=null;wSec=W0;bSec=B0;rcount=99;stage=3}   // 25分+5分ではない古い動きかけは捨てる
   if(!rpt){rpt=true;run=false;started=false;finished=false;stage=0;acc=0}   // むかしの通常計測の状態はやめる
   document.querySelectorAll(".panel").forEach(p=>p.style.filter="brightness("+[1,.65,.4][lv]+")");
   if(finished)document.body.classList.add("fin");
