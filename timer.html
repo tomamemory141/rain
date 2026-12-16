@@ -17,8 +17,11 @@ body{margin:0;font-family:"Segoe UI","Hiragino Sans","Yu Gothic",sans-serif;back
 @keyframes bl{50%{opacity:.15}}
 .dot{width:6px;height:6px;border-radius:50%;background:#cfeaff;margin-bottom:6px}
 #sub{font-size:11px;color:#9aa6b5;text-align:center;margin-top:4px;height:15px}
-#dial{position:absolute;top:-12px;right:46px;width:64px;height:24px;border-radius:12px 12px 0 0;background:repeating-linear-gradient(90deg,#15181c 0 4px,#4a5059 4px 7px);cursor:ew-resize;border:1px solid #0b0c0e;touch-action:none}
-#dial:after{content:"ダイヤル";position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:9px;color:#8793a3;white-space:nowrap}
+#dialw{flex:none;width:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+#dialw span{font-size:9px;color:#8793a3;white-space:nowrap}
+#dial{width:64px;height:64px;border-radius:50%;background:repeating-conic-gradient(#15181c 0 6deg,#59606a 6deg 12deg);cursor:grab;border:2px solid #0b0c0e;touch-action:none;position:relative;box-shadow:0 2px 4px rgba(0,0,0,.5)}
+#dial:before{content:"";position:absolute;left:50%;top:3px;width:5px;height:14px;margin-left:-2.5px;border-radius:3px;background:#f08a10}
+#dial:after{content:"";position:absolute;inset:16px;border-radius:50%;background:radial-gradient(#3a3f47,#1b1e23);border:1px solid #0b0c0e}
 .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;justify-content:center;align-items:center}
 button{font:inherit;font-size:12px;padding:6px 11px;border:1px solid #3a3f47;border-radius:6px;background:#23272d;cursor:pointer;color:#cfd6df}
 button:hover{background:#30353d}button.on{background:#1f6f4f;border-color:#3bb273}
@@ -33,16 +36,16 @@ body.half #sub{color:#ffd27a;font-weight:700}
 </style></head><body>
 <div class="wrap">
 <div class="body">
-  <div id="dial" title="回して時間を決める / 押して「分」「秒」を切り替え"></div>
   <div class="panel" id="barp"></div>
   <div class="panel" id="lcd"></div>
+  <div id="dialw"><div id="dial" title="回して時間を決める / 押して「分」「秒」を切り替え"></div><span>回す・押す</span></div>
 </div>
 <div id="sub"></div>
 <div class="row"><button id="mode">通常計測</button><button id="dir">カウントダウン</button><button id="vol">音:小</button><button id="half">あと半分お知らせ:なし</button></div>
 <div class="row" id="nrm"><button data-m="1">1分</button><button data-m="5">5分</button><button data-m="10">10分</button><button data-m="25">25分</button><button data-m="30">30分</button><button data-m="60">60分</button></div>
 <div class="row" id="rpt"><label>作業<input type="number" id="wm" min="1" max="199" value="25">分</label><label>休憩<input type="number" id="bm" min="1" max="199" value="5">分</label><label>回数<input type="number" id="rn" min="1" max="99" value="4">回</label></div>
 <div class="row"><button id="rs">リセット</button><button id="go">スタート</button></div>
-<div class="help">上のダイヤルを回すと時間が変わります。押すと「分」と「秒」が切り替わります(スマホは、左右になぞる)</div>
+<div class="help">右のダイヤルを回すと(円をなぞる)時間が変わります。押すと「分」と「秒」が切り替わります</div>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -93,13 +96,15 @@ function turn(d){
   if(run)return;
   if(rpt){const e=$("wm");e.value=Math.min(199,Math.max(1,(+e.value||1)+d));reset()}
   else{dialSec=Math.min(199*60+59,Math.max(1,dialSec+d*(unit==="m"?60:1)));reset()}
-  ang+=d*18;$("dial").style.backgroundPositionX=(ang%7)+"px";
+  ang+=d*15;$("dial").style.transform="rotate("+ang+"deg)";
 }
 const dl=$("dial");let dr=null;
+const angOf=e=>{const r=dl.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI};
 dl.addEventListener("wheel",e=>{e.preventDefault();turn(e.deltaY<0?1:-1)},{passive:false});
-dl.addEventListener("pointerdown",e=>{dl.setPointerCapture(e.pointerId);dr={x:e.clientX,moved:false}});
-dl.addEventListener("pointermove",e=>{if(!dr)return;const dx=e.clientX-dr.x;if(Math.abs(dx)>=8){dr.moved=true;turn(dx>0?1:-1);dr.x=e.clientX}});
-dl.addEventListener("pointerup",()=>{if(dr&&!dr.moved){unit=unit==="m"?"s":"m";draw()}dr=null});
+dl.addEventListener("pointerdown",e=>{dl.setPointerCapture(e.pointerId);dl.style.cursor="grabbing";dr={a:angOf(e),acc:0,moved:false}});
+dl.addEventListener("pointermove",e=>{if(!dr)return;const a=angOf(e);let da=a-dr.a;if(da>180)da-=360;if(da<-180)da+=360;dr.a=a;dr.acc+=da;
+  while(Math.abs(dr.acc)>=15){dr.moved=true;const s=dr.acc>0?1:-1;turn(s);dr.acc-=15*s}});   // 時計まわり=ふえる、15度で1目もり
+dl.addEventListener("pointerup",()=>{dl.style.cursor="";if(dr&&!dr.moved){unit=unit==="m"?"s":"m";draw()}dr=null});
 $("mode").onclick=()=>{rpt=!rpt;$("mode").textContent=rpt?"リピート計測":"通常計測";$("nrm").style.display=rpt?"none":"";$("rpt").style.display=rpt?"flex":"none";$("dir").style.display=rpt?"none":"";$("half").style.display=rpt?"none":"";reset()};
 $("dir").onclick=()=>{down=!down;$("dir").textContent=down?"カウントダウン":"カウントアップ";reset()};
 $("half").onclick=()=>{half=!half;$("half").textContent="あと半分お知らせ:"+(half?"あり":"なし");$("half").classList.toggle("on",half)};
