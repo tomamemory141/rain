@@ -40,12 +40,12 @@
   .gr.bigbox{margin-top:0!important;padding:0!important}.bigbar{height:6px!important;margin-top:2px!important}
   .cd{padding:2px 2px 0!important;margin-top:2px!important}.cd .memo{display:none}.cd .d{font-size:14px!important}.cd .n{font-size:12px!important}
   .bigbox .lifehead,.bigbox .bigsec{display:none!important}
-  .ls{text-align:center;padding:2px 0 4px}.ls small{display:block;font-size:12px;color:#777}.ls b{font-size:34px;font-weight:700;color:#c92a2a;font-variant-numeric:tabular-nums}.ls b span+span{font-size:17px;margin-left:2px}.ls i{display:block;font-style:normal;font-size:12px;color:#777;margin-top:1px}
+  .ls{text-align:center;padding:2px 0 4px}.ls small{display:block;font-size:12px;color:#777}.ls b{font-size:34px;font-weight:700;color:#c92a2a;font-variant-numeric:tabular-nums}.ls b .dy{font-size:17px;margin-left:2px}.ls i{display:block;font-style:normal;font-size:12px;color:#777;margin-top:1px}
   .left{display:block;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:1px;transition:color .6s}.left small{font-size:12px;font-weight:400;color:#777;margin-right:6px}.left .cs{font-size:15px;opacity:.7;margin-left:1px}.left.low{animation:pls 1s ease-in-out infinite}@keyframes pls{50%{opacity:.55}}
   .card{grid-template-columns:158px 1fr!important}
   .left,.ls b,.ls i,.ls u{font-family:"Segoe UI","Roboto Mono",Consolas,monospace!important;font-variant-numeric:tabular-nums}
-  .left{white-space:nowrap;min-width:150px}.left .cs{display:inline-block;width:1.4em;text-align:left}
-  .ls{flex-wrap:nowrap!important}.ls b{display:inline-block;min-width:5.6em;text-align:right}.ls i{display:inline-block!important;min-width:3.6em;text-align:left}.ls u{display:inline-block;min-width:10.5em;text-align:left}
+  .left{white-space:nowrap;min-width:150px}.left .cs{display:inline-block;text-align:left}.c{display:inline-block;width:.62em;text-align:center}.p{display:inline-block;width:.32em;text-align:center}
+  .ls{flex-wrap:nowrap!important}.ls b{display:inline-block;min-width:6.6em;text-align:right}.ls i{display:inline-block!important;min-width:3.6em;text-align:left}.ls u{display:inline-block;min-width:11.2em;text-align:left}
   .ls small{flex:none!important}
   .clock small{font-size:11px;color:#777;font-weight:normal;margin-right:6px}
   .pcall{color:#d9480f;font-size:14px;font-weight:bold;margin-right:8px}
@@ -204,10 +204,11 @@ function nums(){
   // 24時間・60分・1分: 区切りごとに減っていく
   $("clock").innerHTML="<small>"+now.getFullYear()+"年"+(now.getMonth()+1)+"月"+now.getDate()+"日("+"日月火水木金土"[now.getDay()]+")</small>"+pad(now.getHours())+":"+pad(now.getMinutes())+":"+pad(now.getSeconds());
   const hh=now.getHours(),mm=now.getMinutes(),ss=now.getSeconds();
+  function cells(el,t){while(el.childNodes.length<t.length)el.appendChild(document.createElement("span"));while(el.childNodes.length>t.length)el.removeChild(el.lastChild);for(let i=0;i<t.length;i++){const n=el.childNodes[i],ch=t[i];if(n.textContent!==ch){n.textContent=ch;n.className=/\d/.test(ch)?"c":"p"}}}
   {const rem=T.d[1]-now,rr=rem/DAY,L=$("left"),c=rr>.5?"#1c9c6e":rr>.25?"#d9a400":rr>.12?"#f2831f":"#e03131";
    L.style.color=c;L.classList.toggle("low",rr<=.12);
    if(!L._b){L.innerHTML="<small>今日あと</small><span id=\"lt\"></span><span class=\"cs\" id=\"lc\"></span>";L._b=1}
-   $("lt").textContent=pad(Math.floor(rem/3600000))+":"+pad(Math.floor(rem/60000)%60)+":"+pad(Math.floor(rem/1000)%60);$("lc").textContent="."+pad(Math.floor(rem%1000/10));}
+   cells($("lt"),pad(Math.floor(rem/3600000))+":"+pad(Math.floor(rem/60000)%60)+":"+pad(Math.floor(rem/1000)%60));cells($("lc"),"."+pad(Math.floor(rem%1000/10)));}
   const sh=hh*3600+mm*60+ss, sm=mm*60+ss;
   const blk={h:Math.ceil((86400-sh)/3600),m60:Math.ceil((3600-sm)/60),s60:Math.ceil(60-ss)};
   const N={h:24,m60:60,s60:60};
@@ -248,8 +249,8 @@ function nums(){
     $("p_"+k).textContent=(pc*prog).toFixed(1)+"%";
     $("b_"+k).style.width=(100-pc*prog)+"%";
   }
-  {const dd=(end-now)/DAY,LS=$("ls");if(!LS._b){LS.innerHTML="<small></small><b><span id=\"l1\"></span><span>日</span></b><i id=\"l2\"></i><u id=\"l3\"></u>";LS._b=1}
-   LS.firstChild.textContent="人生("+(end.getFullYear()-birth.getFullYear())+"歳まで)";$("l1").textContent="あと "+fmt(dd);$("l2").textContent=(dd/365.2425).toFixed(1)+"年";$("l3").textContent=fmt((end-now)/1000)+" 秒";}
+  {const dd=(end-now)/DAY,LS=$("ls");if(!LS._b){LS.innerHTML="<small></small><b>あと <span id=\"l1\"></span><span class=\"dy\">日</span></b><i id=\"l2\"></i><u><span id=\"l3\"></span> 秒</u>";LS._b=1}
+   LS.firstChild.textContent="人生("+(end.getFullYear()-birth.getFullYear())+"歳まで)";cells($("l1"),fmt(dd));$("l2").textContent=(dd/365.2425).toFixed(1)+"年";cells($("l3"),fmt((end-now)/1000));}
   const wl=U.week.f(end-now);
   $("wk").textContent=fmt(wl);
   $("lifesect").textContent="人生("+(end.getFullYear()-birth.getFullYear())+"歳まで)";
