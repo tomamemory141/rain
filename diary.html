@@ -151,9 +151,12 @@ function timerFaces(){
     slot=ms=>{const d=new Date(ms),m=d.getHours()*60+d.getMinutes();return Math.min(23*60,Math.max(390,Math.floor(m/30)*30))},
     tdOf=m=>document.querySelector('td.pm[data-t="'+lab(m)+'"]');
   a.forEach((x,i)=>{if(ymd(new Date(x.s))!==cur)return;
-    const s0=slot(x.s),s1=slot(x.s+x.sec*1000-1);
-    for(let m=s0;m<=s1;m+=30){const td=tdOf(m);if(td)td.classList.add("on")}
-    const t0=tdOf(s0);if(t0)t0.insertAdjacentHTML("beforeend",'<b class="pf" data-i="'+i+'" title="'+secTxt(x.sec)+(x.done?"":"(途中)")+' ・タップで集中度を変える">'+FACE[x.f||0]+'</b>');
+    const s0=slot(x.s),s1=slot(x.s+x.sec*1000-1),base=new Date(x.s).setHours(0,0,0,0);
+    // 顔は「いちばん長くかかった30分の枠」に出す(区切りの少し前に始めた回が、前の枠に出ないように)。色は5分以上かかった枠だけ
+    let best=s0,bo=-1;
+    for(let m=s0;m<=s1;m+=30){const o=Math.min(x.s+x.sec*1000,base+(m+30)*60000)-Math.max(x.s,base+m*60000);if(o>bo){bo=o;best=m}
+      const td=tdOf(m);if(td&&o>=300000)td.classList.add("on")}
+    const t0=tdOf(best);if(t0){t0.classList.add("on")}if(t0)t0.insertAdjacentHTML("beforeend",'<b class="pf" data-i="'+i+'" title="'+secTxt(x.sec)+(x.done?"":"(途中)")+' ・タップで集中度を変える">'+FACE[x.f||0]+'</b>');
   });
   statUpdate(a);
 }
