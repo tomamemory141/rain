@@ -194,12 +194,17 @@ function halt(){run=false;clearInterval(tick);$("go").classList.remove("run")}
 function returnToSet(){if(started&&!finished)logPhase(false);halt();clearTimeout(retT);started=false;finished=false;acc=0;halfDone=false;document.body.classList.remove("fin");if(rpt&&stage===3)stage=3;draw()}
 function allReset(){returnToSet();wSec=W0;bSec=B0;rcount=99;stage=3;draw()}
 function resume(){acc=acc;t0=Date.now();run=true;clearInterval(tick);tick=setInterval(loop,200);$("go").classList.add("run")}
+// 30分の区切り(:00と:30)に揃える。作業は区切りの5分前まで、休憩は区切りまで。切り替えのたびに合わせ直すので、ずれが積もらない
+function align(){
+  if(TEST||wSec!==1500||bSec!==300)return;
+  const os=Math.floor(Date.now()/1000)%1800;
+  if(idx%2===0)seq[idx]=os<1320?1500-os:3300-os;
+  else seq[idx]=1800-os<=600?1800-os:300;
+}
 function startRun(){
   acc=0;halfDone=false;started=true;finished=false;document.body.classList.remove("fin");
   if(rpt){seq=[];for(let i=0;i<rcount;i++){seq.push(wSec);if(i<rcount-1)seq.push(bSec)}idx=0;
-    if(!TEST&&wSec===1500&&bSec===300){   // 30分の区切り(:00と:30)に揃える。最初の作業だけ、次の区切りの5分前までの長さにする
-      const n=new Date(),os=(n.getMinutes()%30)*60+n.getSeconds();
-      seq[0]=os<1320?1500-os:3300-os}
+    align();
     total=seq[0]}
   else if(dialSec>0){cd=true;total=dialSec}else{cd=false}
   sess={s:Date.now()};
@@ -210,7 +215,7 @@ function loop(){
   if(rpt||cd){const T=rpt?seq[idx]:total;if(half&&vol>0&&!halfDone&&T-e<=T/2){halfDone=true;if(!rpt||idx%2===0)chime()}}   // 休憩中は音なし
   if(rpt||cd){
     if(e>=total){
-      if(rpt&&idx<seq.length-1){beep(8);logPhase(true);idx++;acc=0;t0=Date.now();halfDone=false;sess={s:Date.now()};if(idx%2===0){rateIdx=-1;renderLog()}}   // 作業⇄休憩の切り替え(約3秒)
+      if(rpt&&idx<seq.length-1){beep(8);logPhase(true);idx++;acc=0;t0=Date.now();align();total=seq[idx];halfDone=false;sess={s:Date.now()};if(idx%2===0){rateIdx=-1;renderLog()}}   // 作業⇄休憩の切り替え(約3秒)
       else return finish();
     }
   }else if(e>=MXUP)return finish();
@@ -243,13 +248,13 @@ document.querySelectorAll("#side [data-v]").forEach(e=>e.onclick=()=>{setVol(+e.
 $("slot").onclick=e=>{const r=$("slot").getBoundingClientRect(),y=(e.clientY-r.top)/r.height;setVol(y<.34?2:y<.67?1:0);beep(1)};
 let lv=0,sess=null;
 const KEY="vbt:state";
-function save(){try{localStorage.setItem(KEY,JSON.stringify({rpt,half,vol,run,started,finished,pwr,dialSec,wSec,bSec,rcount,stage,unit,cd,seq,idx,acc,t0,total,halfDone,lv,sess}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({rpt,half,vol,run,started,finished,pwr,dialSec,wSec,bSec,rcount,stage,unit,cd,seq,idx,acc,t0,total,halfDone,lv,sess,al:2}))}catch(e){}}
 function restore(){try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(!o)return;
   ({rpt,half,vol,run,started,finished,pwr,dialSec,wSec,bSec,rcount,stage,unit,cd,seq,idx,acc,t0,total,halfDone,lv,sess}=o);sess=sess||null;
   $("half").classList.toggle("on",half);
   pwr=true;
   if(!started){wSec=W0;bSec=B0;rcount=99;stage=3}
-  else if(!seq.length||(seq.length>1&&seq[1]!==B0)||(seq.length>2&&seq[2]!==W0)){run=false;started=false;finished=false;acc=0;sess=null;wSec=W0;bSec=B0;rcount=99;stage=3}   // 25分+5分ではない古い動きかけは捨てる
+  else if(!seq.length||(o.al!==2&&((seq.length>1&&seq[1]!==B0)||(seq.length>2&&seq[2]!==W0)))){run=false;started=false;finished=false;acc=0;sess=null;wSec=W0;bSec=B0;rcount=99;stage=3}   // 25分+5分ではない古い動きかけは捨てる
   if(!rpt){rpt=true;run=false;started=false;finished=false;stage=0;acc=0}   // むかしの通常計測の状態はやめる
   document.querySelectorAll(".panel").forEach(p=>p.style.filter="brightness("+[1,.65,.4][lv]+")");
   if(finished)document.body.classList.add("fin");
