@@ -77,10 +77,26 @@
   .qt .qn{font-size:12px;color:var(--mute)}.qt .qn a{color:#2b7fd0;margin-left:8px;text-decoration:none}
   .qt .qq{font-size:17px;font-weight:700;line-height:1.45;margin:1px 0 3px}
   .qt .qk,.qt .qx{font-size:12.5px;line-height:1.55}.qt .qx{color:var(--mute)}
+  /* 上を低くして、左の列と高さを合わせる(2026-12-20) */
+  body{padding:4px 8px}
+  .top{flex-wrap:nowrap;gap:6px;margin-bottom:2px}
+  #tm{flex:1 1 0;height:72px}
+  #stat{flex:0 0 232px;min-width:0;align-self:stretch;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-content:center;padding:4px 8px;border-radius:10px}
+  #stat .st1,#stat .st2,#stat .st3{grid-column:1;white-space:nowrap;margin:0;line-height:1.35;font-size:11px}
+  #stat .st1 b{font-size:19px}#stat .st2 span{font-size:10px}#stat .st3{font-size:10px}
+  #stat .bars{grid-column:2;grid-row:1/span 3;gap:2px;height:44px;margin:0;align-self:center}
+  @media(max-width:560px){.top{flex-wrap:wrap}#tm{flex-basis:100%}#stat{flex:1}}
+  .head{padding-bottom:2px}.hd{font-size:17px}
+  .card{padding:8px 14px}
+  .bar{margin-bottom:6px}
+  .note{margin-bottom:7px}.note input{height:23px}
+  td input{height:17px}
+  th,td{line-height:1.2}
+  .qt{padding:9px 12px;margin-top:7px}.qt .qe{font-size:30px}.qt .qq{font-size:15px;margin:0}.qt .qk,.qt .qx{line-height:1.35;font-size:12px}
 </style>
 </head>
 <body>
-<div class="top"><iframe id="tm" src="timer.html?v=27" title="タイマー"></iframe><script>if(/[?&]test/.test(location.search))document.getElementById("tm").src="timer.html?v=27&test=1"</script><div id="stat"></div></div>
+<div class="top"><iframe id="tm" src="timer.html?v=28" title="タイマー"></iframe><script>if(/[?&]test/.test(location.search))document.getElementById("tm").src="timer.html?v=28&test=1"</script><div id="stat"></div></div>
 <div class="head"><div class="hd" id="date"></div></div>
 <div class="card">
   <div class="bar">
@@ -206,7 +222,7 @@ function statUpdate(a){
   box.innerHTML='<div class="st1"><b>'+rows.filter(x=>!x.manual).length+'</b>回 <span>/ 合計 '+(tot?secTxt(tot):"0分")+'</span></div>'+
     '<div class="st2">集中 '+(rated.length?FACE[Math.round(avg)]:"—")+' <span>😊'+cnt(3)+' 😐'+cnt(2)+' 😣'+cnt(1)+' ☕'+cnt(4)+'</span></div>'+
     (best?'<div class="st3">いちばん集中: '+new Date(best.s).getHours()+':'+String(new Date(best.s).getMinutes()).padStart(2,"0")+'〜</div>':'')+
-    '<div class="bars">'+days.map(d=>'<div class="bc"><i style="height:'+Math.max(2,Math.round(d.sec/mx*34))+'px" class="'+(d.now?"now":"")+'" title="'+secTxt(d.sec)+'"></i><u>'+d.w+'</u></div>').join("")+'</div>';
+    '<div class="bars">'+days.map(d=>'<div class="bc"><i style="height:'+Math.max(2,Math.round(d.sec/mx*30))+'px" class="'+(d.now?"now":"")+'" title="'+secTxt(d.sec)+'"></i><u>'+d.w+'</u></div>').join("")+'</div>';
 }
 window.addEventListener("storage",e=>{if(e.key==="vbt:log")timerFaces()});
 window.addEventListener("focus",timerFaces);
