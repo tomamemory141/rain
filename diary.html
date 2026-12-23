@@ -93,10 +93,18 @@
   td input{height:17px}
   th,td{line-height:1.2}
   .qt{padding:9px 12px;margin-top:7px}.qt .qe{font-size:30px}.qt .qq{font-size:15px;margin:0}.qt .qk,.qt .qx{line-height:1.35;font-size:12px}
+  /* 上のタイマーと回数は固定。下(今日の日付・予定表・名言)だけスクロール(2026-12-23) */
+  @media(min-height:420px){
+    html,body{height:100%}
+    body{display:flex;flex-direction:column;overflow:hidden}
+    .top{flex:none;padding-bottom:4px}
+    #sc{flex:1;min-height:0;overflow-y:auto}
+  }
 </style>
 </head>
 <body>
 <div class="top"><iframe id="tm" src="timer.html?v=28" title="タイマー"></iframe><script>if(/[?&]test/.test(location.search))document.getElementById("tm").src="timer.html?v=28&test=1"</script><div id="stat"></div></div>
+<div id="sc">
 <div class="head"><div class="hd" id="date"></div></div>
 <div class="card">
   <div class="bar">
@@ -368,6 +376,7 @@ show(cur);
 setInterval(mark,30000);
 </script>
 <div class="qt" id="quote"></div>
+</div>
 <script>
 // 今日の哲学の名言(日付で1つずつ切り替わる。0時をすぎると次へ)
 (()=>{const Q=[
