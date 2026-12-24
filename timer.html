@@ -249,7 +249,7 @@ function startRun(){
 }
 function loop(){
   const e=nowE();
-  if(rpt||cd){const T=rpt?seq[idx]:total;if(half&&vol>0&&!halfDone&&T-e<=T/2){halfDone=true;if(!rpt||idx%2===0)say("半分",chime)}}   // 休憩中は音なし
+  if(rpt||cd){const T=rpt?seq[idx]:total;const H=rpt?wSec/2:T/2;if(half&&vol>0&&!halfDone&&T>H&&T-e<=H){halfDone=true;if(!rpt||idx%2===0)say("半分",chime)}}   // 休憩中は音なし
   if(rpt||cd){
     if(e>=total){
       if(rpt&&idx<seq.length-1){logPhase(true);idx++;say(idx%2?"休憩":"開始",()=>beep(8));acc=0;t0=Date.now();align();total=seq[idx];halfDone=false;sess={s:Date.now()};if(idx%2===0){rateIdx=-1;renderLog()}}   // 作業⇄休憩の切り替え(約3秒)
