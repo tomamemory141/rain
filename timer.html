@@ -238,6 +238,7 @@ $("log").addEventListener("click",e=>{
   const r=e.target.closest(".fc");
   if(r){const a=getLog(),i=+r.dataset.i;if(a[i]){a[i].f=(a[i].f+1)%5;putLog(a);renderLog()}}   // 行をタップ=集中度を変える
 });
+try{const tk=new Worker(URL.createObjectURL(new Blob(["setInterval(()=>postMessage(0),500)"],{type:"text/javascript"})));tk.onmessage=()=>{if(run)loop()}}catch(e){}
 function halt(){run=false;clearInterval(tick);$("go").classList.remove("run")}
 function returnToSet(){if(started&&!finished)logPhase(false);halt();clearTimeout(retT);started=false;finished=false;acc=0;halfDone=false;document.body.classList.remove("fin");if(rpt&&stage===3)stage=3;draw()}
 function allReset(){returnToSet();wSec=W0;bSec=B0;rcount=99;stage=3;draw()}
@@ -260,10 +261,10 @@ function startRun(){
 }
 function loop(){
   const e=nowE();
-  if(rpt||cd){const T=rpt?seq[idx]:total;const H=rpt?wSec/2:T/2;if(half&&vol>0&&!halfDone&&T>H&&T-e<=H){halfDone=true;if(!rpt||idx%2===0)say("半分",chime)}}   // 休憩中は音なし
+  if(rpt||cd){const T=rpt?seq[idx]:total;const H=rpt?wSec/2:T/2;if(half&&vol>0&&!halfDone&&T>H&&T-e<=H){halfDone=true;if((!rpt||idx%2===0)&&H-(T-e)<=60)say("半分",chime)}}   // 休憩中は音なし
   if(rpt||cd){
     if(e>=total){
-      if(rpt&&idx<seq.length-1){logPhase(true);idx++;say(idx%2?"休憩":"開始",()=>beep(8));acc=0;t0=Date.now();align();total=seq[idx];halfDone=false;sess={s:Date.now()};if(idx%2===0){rateIdx=-1;renderLog()}}   // 作業⇄休憩の切り替え(約3秒)
+      if(rpt&&idx<seq.length-1){const late=e-total>60;logPhase(true);idx++;if(late&&!TEST&&wSec===1500&&bSec===300&&(idx%2===1)!==(Math.floor(Date.now()/1000)%1800>=1500)&&idx<seq.length-1)idx++;if(!late)say(idx%2?"休憩":"開始",()=>beep(8));acc=0;t0=Date.now();align();total=seq[idx];halfDone=false;sess={s:Date.now()};if(idx%2===0){rateIdx=-1;renderLog()}}   // 作業⇄休憩の切り替え(約3秒)
       else return finish();
     }
   }else if(e>=MXUP)return finish();
