@@ -169,9 +169,20 @@ const vel={};
 function vaudio(w){return vel[w]||(vel[w]=new Audio("data:audio/mpeg;base64,"+VOICE[w]))}
 let unlocked=false;
 document.addEventListener("pointerdown",()=>{if(unlocked)return;unlocked=true;Object.keys(VOICE).forEach(w=>{const x=vaudio(w);x.muted=true;const p=x.play();if(p)p.then(()=>{if(x.muted){x.pause();x.currentTime=0}}).catch(()=>{unlocked=false})})},{capture:true,passive:true});   // 最初に押した時に、声を鳴らせるようにしておく
-function say(w,alt){
+const vbuf={};
+function play(w){
   if(!vol)return;
-  try{const x=vaudio(w);x.muted=false;x.volume=vol===2?1:.45;x.currentTime=0;const p=x.play();if(p)p.catch(()=>{if(alt)alt()})}catch(e){if(alt)alt()}
+  const audio=()=>{const x=vaudio(w);x.muted=false;x.volume=vol===2?1:.45;x.currentTime=0;const p=x.play();if(p)p.catch(()=>{})};
+  try{const c=ac();if(c.state!=="running")return audio();   // ピッと同じ鳴らし方。使えない時だけ <audio>
+    const go=buf=>{const n=c.createBufferSource(),g=c.createGain();n.buffer=buf;g.gain.value=vol===2?1.8:.9;n.connect(g);g.connect(c.destination);n.start()};
+    if(vbuf[w])return go(vbuf[w]);
+    const bin=atob(VOICE[w]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    c.decodeAudioData(u.buffer,buf=>{vbuf[w]=buf;go(buf)},audio)}catch(e){audio()}
+}
+function say(w,alt){   // 時間で切り替わる時は、先に必ず合図の音、そのあと声
+  if(!vol)return;
+  if(!alt)return play(w);
+  alt();setTimeout(()=>play(w),w==="半分"?1900:3000);
 }
 function chime(){   // 「あと半分」用:やわらかいベルの「ポロロン」。終わりの「ピピピ」とは別の音
   if(!vol)return;
