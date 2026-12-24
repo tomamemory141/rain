@@ -144,7 +144,7 @@ function draw(){
   let sec,f,icon="w",cnt=null,msg="";
   if(started){
     const e=nowE();
-    if(rpt){total=seq[idx];sec=Math.max(0,total-e);f=sec/total;icon=idx%2?"b":"w";cnt=Math.floor(idx/2)+1}
+    if(rpt){total=seq[idx];sec=Math.max(0,total-e);f=sec/(idx%2?bSec:wSec);icon=idx%2?"b":"w";cnt=Math.floor(idx/2)+1}
     else if(cd){sec=Math.max(0,total-e);f=sec/total}
     else{sec=Math.min(MXUP,e);f=sec/(200*60)}
   }else if(rpt){sec=stage===1?bSec:wSec;f=sec>0?1:0;icon=stage===1?"b":"w";cnt=stage>=2?rcount:null}
