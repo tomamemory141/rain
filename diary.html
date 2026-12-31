@@ -106,10 +106,18 @@
   .day b{font-size:20px;line-height:1.1;min-width:6.4em;color:#1c9c6e}.day b u{text-decoration:none;font-size:13px;opacity:.7}
   .day .db{flex:1;display:flex;gap:2px}.day .db i{flex:1;height:9px;background:#cdd3dc}
   .day .db i:nth-child(6n+1):not(:first-child){margin-left:4px}
+  /* 左の画面(time.html)と見た目をそろえる(2026-12-31) */
+  :root{--bg:#e9edf2}
+  .card,#stat,.qt{border:1px solid var(--line);border-radius:14px}
+  .day{display:block;margin:0 0 12px;padding:2px 10px 7px;background:var(--card);border:1px solid var(--line);border-radius:14px;text-align:center;line-height:1.3}
+  .day .dh{display:flex;justify-content:center;align-items:baseline;gap:8px}
+  .day .db{gap:2px}.day .db i{height:6px}.day .db i:nth-child(6n+1):not(:first-child){margin-left:0}
+  .day .db i:first-child{border-radius:5px 0 0 5px}.day .db i:last-child{border-radius:0 5px 5px 0}
+  .day b{font-size:22px;min-width:5.8em;text-align:left}
 </style>
 </head>
 <body>
-<div class="day"><small>今日あと</small><b id="dayt"></b><span class="db" id="dayb"></span></div>
+<div class="day"><div class="dh"><small>今日あと</small><b id="dayt"></b></div><span class="db" id="dayb"></span></div>
 <div class="top"><iframe id="tm" src="timer.html?v=32" title="タイマー"></iframe><script>if(/[?&]test/.test(location.search))document.getElementById("tm").src="timer.html?v=32&test=1"</script><div id="stat"></div></div>
 <div id="sc">
 <div class="head"><div class="hd" id="date"></div></div>
