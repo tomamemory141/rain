@@ -148,6 +148,8 @@
   .life .h b{color:#c62828}
   .life .cells i:nth-child(10n+1):not(:first-child){margin-left:3px}
   .gr.bigbox{display:none!important}
+  /* 上の行の文字は左右とも同じ大きさ(2026-12-31) */
+  .life .h,.life .h small{font-size:14px!important}
 </style>
 </head>
 <body>
@@ -176,7 +178,7 @@
   <div class="row"><div class="rt"><b>今週</b><em id="e_w"></em></div><div class="bar" style="--n:7"><i id="b_w" style="background:#0ca678"></i></div></div>
   <div class="row" style="display:none"><div class="rt"><b>今日</b><em id="e_d"></em></div><div class="bar" style="--n:4"><i id="b_d" style="background:#4aa8e0"></i></div></div>
   </div>
-  <div class="life"><div class="h"><span>人生　使った <span id="lfu"></span> / <span id="lfa"></span></span><span>あと<b id="lfr"></b></span></div><div class="cells" id="lfb"></div><div class="x"><span>0歳</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span><span>70</span><span>80歳</span></div></div>
+  <div class="life"><div class="h"><span>人生　終わった <span id="lfp"></span>　<small>使った <span id="lfu"></span> / <span id="lfa"></span></small></span><span>あと<b id="lfr"></b></span></div><div class="cells" id="lfb"></div><div class="x"><span>0歳</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span><span>70</span><span>80歳</span></div></div>
   <div class="sect" id="lifesect">人生</div>
   <div class="gr bigbox">
     <div class="ls" id="ls"></div>
@@ -349,7 +351,7 @@ window.addEventListener("resize",draw);play();
 (()=>{const B=$("lfb"),years=end.getFullYear()-birth.getFullYear();
 for(let i=0;i<years;i++)B.appendChild(document.createElement("i"));
 function tick(){const now=new Date(),total=Math.round((end-birth)/DAY),rem=Math.floor((end-now)/DAY),f=(now-birth)/(end-birth)*years;
- $("lfu").textContent=fmt(total-rem)+"日";$("lfa").textContent=fmt(total)+"日";$("lfr").textContent=fmt(rem)+"日";
+ $("lfp").textContent=Math.floor((now-birth)/(end-birth)*100)+"%";$("lfu").textContent=fmt(total-rem)+"日";$("lfa").textContent=fmt(total)+"日";$("lfr").textContent=fmt(rem)+"日";
  for(let i=0;i<years;i++){const x=Math.max(0,Math.min(1,f-i))*100;B.children[i].style.background="linear-gradient(90deg,#d32f2f "+x+"%,#dcdfe4 "+x+"%)"}}
 tick();setInterval(tick,60000);})();
 </script>
