@@ -70,12 +70,18 @@ body { background: #fff; color: var(--fg); font-family: var(--font); padding: 6p
   .day { min-height: 96px }
   .bar h1 { font-size: 16px }
 }
+/* 今日の一行は、月の名前の右に入れる(2026-12-31) */
+.bar h1 { flex: none; white-space: nowrap }
+.bar .mode { display: none }
+.bar button, .gbtn, .mode { flex: none; white-space: nowrap }
+.bar .nowline { flex: 1; min-width: 0; font-size: 14px; line-height: 17px; padding: 0 0 0 4px }
+.bar .nowline, .bar .nowline .nx { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.bar .nowline .nx { display: block; margin: 0; font-size: 12px }
 </style>
 </head>
 <body>
-<div class="nowline" id="nowline"></div>
 <div class="card">
-<div class="bar"><button id="prev">‹</button><h1 id="ttl"></h1><span class="mode"><button id="mMonth">月</button><button id="mWeek">週</button></span><a id="gcal" class="gbtn" target="_blank" rel="noopener" title="Googleカレンダーを開く">Google<span class="lg">カレンダー</span> ↗</a><button id="today">今日</button><button id="next">›</button></div>
+<div class="bar"><button id="prev">‹</button><h1 id="ttl"></h1><div class="nowline" id="nowline"></div><span class="mode"><button id="mMonth">月</button><button id="mWeek">週</button></span><a id="gcal" class="gbtn" target="_blank" rel="noopener" title="Googleカレンダーを開く">Google<span class="lg">カレンダー</span> ↗</a><button id="today">今日</button><button id="next">›</button></div>
 <div class="grid" id="grid"></div>
 </div>
 <div class="msg" id="msg"></div>
@@ -219,7 +225,7 @@ const go = k => {
 };
 document.getElementById("prev").onclick = () => go(-1);
 document.getElementById("next").onclick = () => go(1);
-document.getElementById("today").onclick = () => { view = { y: +nowJ.ymd.slice(0, 4), m: +nowJ.ymd.slice(5, 7) - 1 }; wk = weekStart(nowJ.ymd); sel = nowJ.ymd; draw(); load(); };
+document.getElementById("today").onclick = () => { mode = "month"; view = { y: +nowJ.ymd.slice(0, 4), m: +nowJ.ymd.slice(5, 7) - 1 }; wk = weekStart(nowJ.ymd); sel = nowJ.ymd; draw(); load(); };
 document.getElementById("mMonth").onclick = () => { mode = "month"; view = { y: +sel.slice(0, 4), m: +sel.slice(5, 7) - 1 }; draw(); load(); };
 document.getElementById("mWeek").onclick = () => { mode = "week"; wk = weekStart(sel); draw(); load(); };
 draw(); load();
