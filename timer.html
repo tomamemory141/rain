@@ -247,7 +247,7 @@ function align(){
   else seq[idx]=1800-os<=600?1800-os:300;
 }
 function startRun(){
-  acc=0;halfDone=false;started=true;finished=false;document.body.classList.remove("fin");
+  acc=0;halfDone=false;started=true;finished=false;day=dstr(Date.now());document.body.classList.remove("fin");
   if(rpt){seq=[];for(let i=0;i<rcount;i++){seq.push(wSec);if(i<rcount-1)seq.push(bSec)}idx=0;
     align();
     total=seq[0]}
@@ -255,7 +255,11 @@ function startRun(){
   sess={s:Date.now()};say("開始");
   resume();draw();
 }
+// 日付が変わったら、回りっぱなし(止めたまま含む)のタイマーは設定画面に戻す。前の日の残りは記録しない
+function dayReset(){if(!started||!day||day===dstr(Date.now()))return false;sess=null;returnToSet();save();return true}
+setInterval(dayReset,1000);
 function loop(){
+  if(dayReset())return;
   const e=nowE();
   if(rpt||cd){const T=rpt?seq[idx]:total;const H=rpt?wSec/2:T/2;if(half&&vol>0&&!halfDone&&T>H&&T-e<=H){halfDone=true;if((!rpt||idx%2===0)&&H-(T-e)<=60)say("半分",chime)}}   // 休憩中は音なし
   if(rpt||cd){
@@ -291,11 +295,11 @@ $("half").onclick=()=>{if(!pwr)return;half=!half;$("half").classList.toggle("on"
 function setVol(v){vol=v;$("knob").style.top=[33,17,1][v]+"px";draw()}
 document.querySelectorAll("#side [data-v]").forEach(e=>e.onclick=()=>{setVol(+e.dataset.v);beep(1)});
 $("slot").onclick=e=>{const r=$("slot").getBoundingClientRect(),y=(e.clientY-r.top)/r.height;setVol(y<.34?2:y<.67?1:0);beep(1)};
-let lv=0,sess=null;
+let lv=0,sess=null,day=null;
 const KEY="vbt:state";
-function save(){try{localStorage.setItem(KEY,JSON.stringify({rpt,half,vol,run,started,finished,pwr,dialSec,wSec,bSec,rcount,stage,unit,cd,seq,idx,acc,t0,total,halfDone,lv,sess,al:2}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({rpt,half,vol,run,started,finished,pwr,dialSec,wSec,bSec,rcount,stage,unit,cd,seq,idx,acc,t0,total,halfDone,lv,sess,day,al:2}))}catch(e){}}
 function restore(){try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(!o)return;
-  ({rpt,half,vol,run,started,finished,pwr,dialSec,wSec,bSec,rcount,stage,unit,cd,seq,idx,acc,t0,total,halfDone,lv,sess}=o);sess=sess||null;
+  ({rpt,half,vol,run,started,finished,pwr,dialSec,wSec,bSec,rcount,stage,unit,cd,seq,idx,acc,t0,total,halfDone,lv,sess,day}=o);sess=sess||null;day=day||(started?dstr(t0):null);
   $("half").classList.toggle("on",half);
   pwr=true;
   if(!started){wSec=W0;bSec=B0;rcount=99;stage=3}
@@ -324,5 +328,5 @@ dl.addEventListener("pointermove",e=>{if(!dr)return;const a=angOf(e);let da=a-dr
   while(Math.abs(dr.acc)>=15){dr.moved=true;const s=dr.acc>0?1:-1;turn(s);dr.acc-=15*s}});   // 時計まわり=ふえる
 dl.addEventListener("pointerup",()=>{dl.style.cursor="";if(dr&&!dr.moved){unit=unit==="m"?"s":"m";draw()}dr=null});
 ["half","go"].forEach(id=>$("btns").appendChild($(id)));$("go").appendChild($("sub"));
-restore();renderLog();setVol(vol);
+restore();dayReset();renderLog();setVol(vol);
 </script></body></html>
