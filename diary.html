@@ -100,9 +100,16 @@
     .top{flex:none;padding-bottom:4px}
     #sc{flex:1;min-height:0;overflow-y:auto}
   }
+  /* 今日あと(左の画面から移した・2026-12-31) */
+  .day{flex:none;display:flex;align-items:center;gap:10px;margin:0 0 4px;white-space:nowrap;font-family:"Segoe UI",Consolas,monospace;font-variant-numeric:tabular-nums}
+  .day small{font-size:11px;color:#777;font-family:"Yu Gothic UI","Meiryo",sans-serif}
+  .day b{font-size:20px;line-height:1.1;min-width:6.4em;color:#1c9c6e}.day b u{text-decoration:none;font-size:13px;opacity:.7}
+  .day .db{flex:1;display:flex;gap:2px}.day .db i{flex:1;height:9px;background:#cdd3dc}
+  .day .db i:nth-child(6n+1):not(:first-child){margin-left:4px}
 </style>
 </head>
 <body>
+<div class="day"><small>今日あと</small><b id="dayt"></b><span class="db" id="dayb"></span></div>
 <div class="top"><iframe id="tm" src="timer.html?v=32" title="タイマー"></iframe><script>if(/[?&]test/.test(location.search))document.getElementById("tm").src="timer.html?v=32&test=1"</script><div id="stat"></div></div>
 <div id="sc">
 <div class="head"><div class="hd" id="date"></div></div>
@@ -769,6 +776,15 @@ setInterval(mark,30000);
 function draw(){const n=new Date(),d=Math.floor(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5);if(d===last)return;last=d;const q=Q[d%Q.length];
 document.getElementById("quote").innerHTML='<div class="qe">'+q[0]+'</div><div><div class="qn">今日の哲学・'+q[1]+'<a href="'+q[5]+'" target="_blank" rel="noopener">原文 ↗</a></div><div class="qq">「'+q[2]+'」</div><div class="qk">'+q[3]+'</div>'+(q[4]?'<div class="qx">例:'+q[4]+'</div>':'')+'</div>';}
 draw();setInterval(draw,60000);})();
+</script>
+<script>
+(()=>{const T=document.getElementById("dayt"),B=document.getElementById("dayb"),p=n=>String(n).padStart(2,"0");
+for(let i=0;i<24;i++)B.appendChild(document.createElement("i"));
+function tick(){const n=new Date(),next=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),rem=next-n,f=rem/86400000,done=24-rem/3600000;
+ const c=f>.5?"#1c9c6e":f>.25?"#d9a400":f>.12?"#f2831f":"#e03131";
+ T.style.color=c;T.innerHTML=p(Math.floor(rem/3600000))+":"+p(Math.floor(rem/60000)%60)+":"+p(Math.floor(rem/1000)%60)+"<u>."+p(Math.floor(rem%1000/10))+"</u>";
+ for(let i=0;i<24;i++){const x=Math.max(0,Math.min(1,done-i))*100;B.children[i].style.background="linear-gradient(90deg,"+c+" "+x+"%,#cdd3dc "+x+"%)"}}
+tick();setInterval(tick,50);})();
 </script>
 </body>
 </html>
