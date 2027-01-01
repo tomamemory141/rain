@@ -328,7 +328,9 @@ function drawFunnel(blk){
   $("funnel").innerHTML=h;
 }
 // 試験などの日付。アドレスに &x=電験三種@2027-09-05@メモ のように付ける(複数は &x=… を並べる)
-const EVENTS=q.getAll("x").map(t=>{const [name,date,...m]=t.split("@");return{name,date:new Date(date+"T00:00:00"),memo:m.join("@")};}).filter(e=>e.name&&!isNaN(e.date));
+// 2027-01-01 試験日を変更した。アドレス(Notion側)は触らず、ここで古い日付を置きかえる
+const FIX={"電験三種 CBT試験@2027-02-08":["電験三種 理論@2027-02-21@11:30","電験三種 機械・電力@2027-02-27@機械16:45、電力18:30","電験三種 法規@2027-02-28@18:00"]};
+const EVENTS=q.getAll("x").flatMap(t=>FIX[t.split("@").slice(0,2).join("@")]||[t]).map(t=>{const [name,date,...m]=t.split("@");return{name,date:new Date(date+"T00:00:00"),memo:m.join("@")};}).filter(e=>e.name&&!isNaN(e.date));
 function renderEvents(list){
   list=list||EVENTS;const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const sorted=[...list].sort((a,b)=>((a.date<t0)-(b.date<t0))||(a.date-b.date)); // 終わったものは下へ
